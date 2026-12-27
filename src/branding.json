@@ -1,0 +1,9 @@
+{
+  "name": "Lapel",
+  "primaryColor": "#326482",
+  "logoUrl": null,
+  "wording": {
+    "lobby": "Read a draft with its audience in mind.",
+    "signIn": "Sign in to read the drafts shared with you."
+  }
+}

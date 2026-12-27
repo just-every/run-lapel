@@ -1,0 +1,130 @@
+{
+  "id": "lapel",
+  "name": "Lapel",
+  "version": "0.1.0",
+  "maturity": "initial",
+  "category": "marketing",
+  "homepage": "https://github.com/just-every/run-lapel",
+  "spine": {
+    "id": "tone-review",
+    "record": "One exact revision of an email or social message and the tone decision on it"
+  },
+  "description": "Ask one person how an email or social post sounds before the business uses it.",
+  "scope": "One business, its owner, the adults the owner invites to read shared drafts and the agents the owner sponsors",
+  "capabilities": [
+    {
+      "id": "draft-submission",
+      "description": "Submit the exact words and their audience for one human read.",
+      "clauses": [
+        "LAPEL-REVIEW-001",
+        "LAPEL-AGENT-001"
+      ]
+    },
+    {
+      "id": "tone-decision",
+      "description": "Read a draft as its audience would, then approve or return it.",
+      "clauses": [
+        "LAPEL-READ-001"
+      ]
+    },
+    {
+      "id": "reviewer-sharing",
+      "description": "Keep a draft with the owner or share it with invited adults.",
+      "clauses": [
+        "LAPEL-SHARE-001"
+      ]
+    },
+    {
+      "id": "approval-check",
+      "description": "Check that an approval still stands, withdraw a draft and record what happened to it.",
+      "clauses": [
+        "LAPEL-USE-001",
+        "LAPEL-AGENT-001"
+      ]
+    }
+  ],
+  "nonGoals": [
+    "Sending, scheduling or recalling messages",
+    "Checking facts, privacy, law or platform rules",
+    "Suggesting or changing wording",
+    "Reviewing images, video or attachments"
+  ],
+  "externals": [
+    {
+      "id": "cloudflare",
+      "required": true,
+      "why": "Worker hosting",
+      "data": [
+        "HTTP requests",
+        "Drafts, decisions and account records"
+      ],
+      "adapters": []
+    },
+    {
+      "id": "mail-provider",
+      "required": false,
+      "why": "Deliver sign-in links and reviewer invitations to outside mailboxes",
+      "data": [
+        "Recipient email address",
+        "Sign-in or invitation message"
+      ],
+      "adapters": []
+    }
+  ],
+  "env": [],
+  "deploy": {
+    "healthPath": "/health",
+    "publicPaths": [
+      "/",
+      "/health",
+      "/signin"
+    ],
+    "notes": "Native owner sessions guard /app; unknown paths return real 404s; development and demo mail is suppressed."
+  },
+  "extensionPoints": {
+    "contributions": [],
+    "policies": [],
+    "events": [],
+    "slots": [],
+    "adapters": []
+  },
+  "limits": {
+    "status": "unmeasured"
+  },
+  "accessibility": {
+    "level": "WCAG 2.2 AA",
+    "status": "target; unaudited"
+  },
+  "operatingCost": {
+    "status": "unmeasured"
+  },
+  "composition": {
+    "base": "base",
+    "family": "correspondence",
+    "edition": "lapel",
+    "modules": [
+      "delivery-producer",
+      "job-queue",
+      "release",
+      "deploy-kit",
+      "site",
+      "container",
+      "demo-host",
+      "demo",
+      "first-run",
+      "integrations",
+      "mail",
+      "ai",
+      "portability",
+      "d1-transport",
+      "import-kit",
+      "erasure",
+      "dependencies",
+      "operator-auth",
+      "owner-claim",
+      "agent-door",
+      "specialist-events",
+      "agent-access-revocation"
+    ]
+  }
+}

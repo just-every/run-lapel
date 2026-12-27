@@ -1,0 +1,67 @@
+/* Shared by the editorial pages and Base’s run, hosting and contract pages. */
+body {
+  --lp-blue: #326482;
+  --lp-rule: #c8b9a6;
+  --lp-serif: var(--rer-font-heading);
+  background: #fbf0e0 url('/lapel/paper.webp') repeat;
+  background-size: 80px 200px;
+  font-optical-sizing: auto;
+}
+a, button { -webkit-tap-highlight-color: #32648230; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.lp-head, .lp-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(91.4%, 1462px);
+  margin-inline: auto;
+  gap: .75rem;
+  font: 540 clamp(18px, 1.67vw, 26px)/1.2 var(--lp-serif);
+  letter-spacing: -.025em;
+}
+.lp-head { min-height: clamp(75px, 6.2vw, 100px); border-bottom: 1px solid var(--lp-rule); }
+.lp-foot { min-height: clamp(90px, 8vw, 134px); border-top: 1px solid var(--lp-rule); }
+.lp-head nav, .lp-foot nav, .lp-word, .lp-action {
+  display: inline-flex;
+  align-items: center;
+}
+.lp-head nav, .lp-foot nav { gap: clamp(28px, 3.45vw, 56px); }
+.lp-head nav a, .lp-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.lp-head [aria-current] { text-decoration: underline; text-underline-offset: .31em; text-decoration-color: var(--lp-blue); }
+.lp-word { gap: .24em; font-size: clamp(33px, 2.85vw, 46px); font-weight: 600; letter-spacing: -.045em; }
+.lp-word img { width: 1.06em; height: 1.06em; }
+.lp-action {
+  justify-content: center;
+  color: #fffaf2;
+  background: var(--lp-blue);
+  min-height: 48px;
+  padding: .51em 1.25em;
+  border-radius: 99px;
+  font-weight: 580;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.lp-action:hover { background: #234e6b; text-decoration: none; }
+.lp-word:hover { text-decoration: none; color: var(--lp-blue); }
+a.lp-action:focus-visible { border-radius: 99px; }
+.lp-home, .lp-docs { font-family: var(--lp-serif); letter-spacing: -.02em; }
+.lp-home figure, .lp-docs figure { margin: 0; position: relative; }
+.lp-home figure img, .lp-docs figure img { display: block; width: 100%; height: auto; }
+.lp-home h1, .lp-home h2, .lp-docs h1, .lp-docs h2 { font-weight: 570; letter-spacing: -.04em; }
+.chooser .self .other-ways pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .lp-head, .lp-foot { font-size: 16px; width: calc(100% - 36px); }
+  .lp-head { min-height: 66px; }
+  .lp-foot { flex-wrap: wrap; padding-block: 12px; gap: 2px 16px; }
+  .lp-word { font-size: 26px; }
+  .lp-head nav, .lp-foot nav { gap: clamp(12px, 4vw, 24px); }
+  .lp-head nav .lp-action { padding: .6em .96em; min-height: 44px; }
+}
+@media (max-width: 365px) {
+  .lp-head { flex-wrap: wrap; padding-block: 5px; gap: 0 8px; }
+  .lp-head nav { gap: 10px; font-size: 15px; }
+  .lp-head .lp-word { font-size: 23px; }
+  .lp-head nav .lp-action { padding-inline: .7em; }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+  <!-- The blue-striped mug and a short stack of letters on the reader’s desk. -->
+  <path fill="#ead5b9" d="M0 229Q363 224 811 231T1440 223V300H0Z"/>
+  <path fill="#dfbf9b" d="M0 250Q329 237 628 253T1440 244V300H0Z" opacity=".45"/>
+  <g fill="none" stroke="#b78a62" stroke-width="2" stroke-linecap="round" opacity=".45">
+    <path d="M0 268Q235 264 363 268M220 278Q320 280 450 277M77 241Q299 235 412 238M933 271Q1215 265 1440 269M1047 252Q1295 246 1355 247M1163 282L1360 279"/>
+  </g>
+  <ellipse cx="729" cy="255" rx="275" ry="15" fill="#9e734d" opacity=".20"/>
+  <g stroke="#7d6652" stroke-linejoin="round" stroke-width="2.6">
+    <path d="M479 235L741 202L805 244L544 265Z" fill="#f4e9d6"/>
+    <path d="M509 219L765 213L783 253L530 254Z" fill="#fcf8ef"/>
+    <path d="M492 228L738 197L793 242L545 255Z" fill="#fffff9"/>
+    <path d="M492 228L650 239L738 197" fill="none" opacity=".58"/>
+    <path d="M645 239L548 254M658 237L790 242" fill="none" opacity=".33"/>
+    <path d="M543 211L700 165L709 173L550 218L525 217Z" fill="#386783"/>
+    <path d="M543 211L550 218L525 217Z" fill="#e9cbaa"/>
+    <path d="M699 165L712 161L721 169L709 173Z" fill="#b66d50"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M908 147C998 108 997 228 910 226" stroke="#8d745d" stroke-width="24"/>
+    <path d="M908 147C998 108 997 228 910 226" stroke="#f9f0dd" stroke-width="18"/>
+    <path d="M917 152C984 128 986 220 915 222" stroke="#d4b999" stroke-width="4"/>
+    <path d="M787 102L799 231C801 261 915 257 917 230L927 103Z" fill="#fff6e6" stroke="#8a7059" stroke-width="3"/>
+    <path d="M791 124L803 229C806 249 907 252 915 228L920 122Q854 153 791 124" fill="#ebdbc4" stroke="none"/>
+    <path d="M800 119L811 231M831 133L835 242M870 133L868 244M907 126L900 235" stroke="#326482" stroke-width="13" opacity=".82"/>
+    <ellipse cx="857" cy="103" rx="70" ry="23" fill="#fbefd8" stroke="#8a7059" stroke-width="3"/>
+    <ellipse cx="857" cy="105" rx="61" ry="15" fill="#9c7455" stroke="#e4c9a6" stroke-width="3"/>
+    <path d="M802 109Q847 84 912 109C888 123 830 123 802 109" fill="#654735" stroke="none"/>
+    <path d="M845 65C869 35 829 40 854 15M872 63C895 42 871 29 891 21" stroke="#b3987d" stroke-width="4" opacity=".5"/>
+  </g>
+</svg>

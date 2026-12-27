@@ -1,0 +1,189 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Card, Reason, Verdict } from '../queue/types'
+import { failure, RequestError, type Api, type Queue } from './api'
+import { Message } from './Message'
+import { ReturnedWork } from './History'
+
+type Props = { api: Api, initial: Card[], owner: boolean }
+
+export function Reader({ api, initial, owner }: Props) {
+  const [cards, setCards] = useState(initial)
+  const [skipped, setSkipped] = useState(() => new Set<string>())
+  const [advanced, setAdvanced] = useState(false)
+  const card = cards.find(item => !skipped.has(item.id))
+  const onlySkipped = !card && cards.length > 0
+  const [receipt, setReceipt] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [uncertain, setUncertain] = useState(false)
+  const [settled, setSettled] = useState('')
+  const start = useRef<HTMLHeadingElement>(null)
+
+  function toTop() {
+    start.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
+
+  // Skipping changes this view only. The message remains pending for every reader.
+  function skip() {
+    if (!card || busy || uncertain || settled) return
+    setSkipped(new Set(skipped).add(card.id))
+    setAdvanced(true)
+    setError('')
+    toTop()
+  }
+
+  // A skipped item can precede the open one. Never swap out a still-waiting
+  // message or an unfinished return note when the owner refocuses the window.
+  useEffect(() => {
+    if (!owner || !card || settled || busy || uncertain) return
+    const id = card.id
+    let active = true, checking = false
+    async function recheck() {
+      if (checking || document.visibilityState !== 'visible') return
+      checking = true
+      try {
+        const { cards } = await api<Queue>('/api/queue')
+        if (active && !cards.some(item => item.id === id)) setSettled('This message is no longer waiting.')
+      } catch {
+        // A connection failure is not a decision. The server still checks every tap.
+      } finally {
+        checking = false
+      }
+    }
+    window.addEventListener('focus', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      active = false
+      window.removeEventListener('focus', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  }, [owner, card, api, settled, busy, uncertain])
+
+  async function refresh(confirmation = '', resume = false) {
+    setReceipt(confirmation)
+    setBusy(true)
+    setError('')
+    try {
+      const { cards } = await api<Queue>('/api/queue')
+      // A receipt belongs to the completed action, never the next message.
+      if (cards.length) setReceipt('')
+      else if (uncertain) setReceipt('That message is no longer waiting.')
+      setCards(cards)
+      setSkipped(new Set(cards.filter(item => !resume && skipped.has(item.id)).map(item => item.id)))
+      setAdvanced(true)
+      setSettled('')
+      setUncertain(false)
+      toTop()
+    } catch (err) {
+      setError(failure(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function decide(verdict: Verdict) {
+    if (!card || busy || uncertain || settled) return
+    setBusy(true)
+    setError('')
+    setReceipt('')
+    try {
+      await api('/api/queue/' + encodeURIComponent(card.id) + '/decision', 'POST', verdict)
+    } catch (err) {
+      setBusy(false)
+      if (err instanceof RequestError && (err.status === 404 || err.status === 409)) {
+        setSettled(err.message)
+        toTop()
+      } else if (err instanceof RequestError && err.status < 500) {
+        setError(err.message)
+      } else {
+        // A lost response does not tell us whether the decision was recorded.
+        setUncertain(true)
+      }
+      return
+    }
+    setCards([])
+    toTop()
+    await refresh(verdict.choice === 'approve' ? 'Tone approved.' : 'Returned for rewording.')
+  }
+
+  return <>
+    <h1 tabIndex={-1} ref={start}>Check the tone</h1>
+    {card && !settled && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
+    <div role="status" className="receipt">{receipt}</div>
+    {card && !settled ? <ReviewCard key={card.id} card={card} disabled={busy || uncertain}
+      advanced={advanced} decide={decide} skip={skip}>
+      {error && <p role="alert">{error}</p>}
+      {uncertain && <div className="stack">
+        <p role="alert">We couldn’t confirm your decision. Check whether the message is still waiting.</p>
+        <button disabled={busy} onClick={() => refresh()}>Check again</button>
+      </div>}
+    </ReviewCard> : <section className="paper inset stack">
+      {settled ? <h2 role="status">{settled}</h2> :
+        !error && <h2 role="status">{busy ? 'Checking for messages…' :
+          onlySkipped ? 'Skipped messages are still waiting.' : 'No messages waiting.'}</h2>}
+      {error && <p role="alert">{error}</p>}
+      {!busy && <div className="buttons">
+        {onlySkipped && <button onClick={() => refresh('', true)}>Show skipped messages</button>}
+        <button className={onlySkipped ? 'text' : undefined} onClick={() => refresh()}>{settled ? 'Next message' : 'Check again'}</button>
+        {owner && !error && !settled && !onlySkipped && <a href="/app?view=add">Add message</a>}
+      </div>}
+    </section>}
+    {owner && (!card || settled) && !busy && !error && <ReturnedWork api={api}/>}
+  </>
+}
+
+function ReviewCard({ card, disabled, advanced, decide, skip, children }: {
+  card: Card, disabled: boolean, advanced: boolean, decide: (verdict: Verdict) => void,
+  skip: () => void, children: ReactNode,
+}) {
+  const [returning, setReturning] = useState(false)
+  const [note, setNote] = useState('')
+  const [locked, setLocked] = useState(advanced)
+  const actions = useRef<HTMLDivElement>(null)
+  const returnButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    // On a fast connection two taps can land on different messages.
+    const timer = window.setTimeout(() => setLocked(false), 550)
+    return () => window.clearTimeout(timer)
+  }, [])
+  function toggle() {
+    setReturning(!returning)
+    requestAnimationFrame(() => {
+      const target = returning ? returnButton.current : actions.current?.querySelector('h3')
+      target?.focus({ preventScroll: true })
+      actions.current?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+  function sendBack(reason: Reason) {
+    decide({ choice: 'return', reason, ...(note.trim() && { note }) })
+  }
+
+  return <>
+    <Message card={card}>
+      <div className="actions" ref={actions}>
+        {returning ? <>
+          <div className="row">
+            <h3 tabIndex={-1}>Choose a reason to return it</h3>
+            <button className="text" disabled={disabled} onClick={toggle}>Cancel</button>
+          </div>
+          <label htmlFor="note">Note for the writer <span>(optional)</span></label>
+          <textarea id="note" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} disabled={disabled}/>
+          <div className="buttons reasons">
+            <button disabled={disabled} onClick={() => sendBack('unprofessional')}>Unprofessional</button>
+            <button disabled={disabled} onClick={() => sendBack('offensive')}>Offensive</button>
+          </div>
+        </> : <div className="buttons">
+          <button className="primary" disabled={disabled || locked} onClick={() => decide({ choice: 'approve' })}>Approve tone</button>
+          <button ref={returnButton} disabled={disabled || locked} onClick={toggle}>Return</button>
+        </div>}
+        {children}
+      </div>
+    </Message>
+    <div className="reading-note">
+      <p>You’re reviewing the wording only. Lapel can’t send or publish it.</p>
+      {!returning && <button className="text" disabled={disabled || locked} onClick={skip}>Skip for now</button>}
+    </div>
+  </>
+}

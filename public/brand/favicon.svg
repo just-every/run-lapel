@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#193749">
+  <style>@media(prefers-color-scheme:dark){svg{fill:#fcf7ee}path:last-child{fill:#98c6de}}</style>
+  <circle cx="31" cy="13" r="11"/>
+  <path d="M30 60C12 60 3 47 3 27C21 28 30 40 30 60Z"/>
+  <path fill="#326482" d="M36 60C36 41 43 29 62 24C62 43 51 58 36 60Z"/>
+</svg>

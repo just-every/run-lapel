@@ -1,0 +1,168 @@
+# Run and look after Lapel
+
+Run these commands from the Lapel folder. `pnpm exec rer` uses the version this source was made for. For a first start on your own computer, see [Run Lapel locally](RUN-LOCALLY.md).
+
+## Host it
+
+A hosted copy runs in the business's own Cloudflare account, as one Worker with one D1 database. Cloudflare and any mail provider set their own charges.
+
+You need these from the owner.
+
+- A Cloudflare account with a workers.dev subdomain
+- An API token for that account with **Workers Scripts: Edit** and **D1: Edit**
+- The owner's email address
+- A mail provider and verified sender, if reviewers will sign in
+
+Put the values in a file that only you can read, such as `.env.deploy`. Git ignores that name. Set its mode to 0600 and never put these values in `deploy.json` or on a command line.
+
+```text
+CLOUDFLARE_ACCOUNT_ID=your-account-id
+CLOUDFLARE_API_TOKEN=your-token
+OWNER_EMAIL=owner@example.com
+MAIL_PROVIDER=none
+```
+
+Commit your source changes first. Deploy publishes the last commit and stops if a tracked file has changed since. A new name or colour from setup changes `src/branding.json`, so commit that too.
+
+```sh
+pnpm exec rer deploy --dry-run --env-file .env.deploy
+pnpm exec rer deploy --env-file .env.deploy
+pnpm exec rer signin --env-file .env.deploy
+```
+
+The dry run builds Lapel and prints the plan without changing the account. Deploy prints the address when it finishes. `rer signin` prints a one-time link for the owner that works without mail for up to 15 minutes. `pnpm exec rer smoke --env-file .env.deploy` then checks the deployed version.
+
+Keep the `.rer/deploy` folder private and safe. It records what was created and holds the generated secrets that later deploys need.
+
+### Mail
+
+With `MAIL_PROVIDER=none` the owner signs in with `rer signin`. An invitation then gives the owner a single-use link to pass on. That link lets a reviewer in once, but they cannot sign back in by email after their session ends. Set up mail before relying on reviewers.
+
+For a reviewer coming back to a copy without working mail, inviting an active account does not issue a new link. Use **Manage → Reviewers → Remove access** and invite them again. Wait until they accept before submitting new revisions of any drafts they still need. Removing access permanently closes their earlier assignments to them.
+
+Choose `resend` or `sendgrid` and supply `MAIL_FROM` and `MAIL_API_KEY`. With `cloudflare` also supply `MAIL_ACCOUNT_ID`. The `rer` option uses the connected Business relay and `MAIL_RELAY_URL`. Confirm that the service delivers both invitations and subsequent sign-in links to the reviewers you intend to use. A relay limited to the owner cannot provide ongoing sign-in for other people.
+
+To change settings on a copy that is already hosted, put the new values in the private file and name them.
+
+```sh
+pnpm exec rer deploy --env-file .env.deploy --set-secret MAIL_PROVIDER,MAIL_FROM,MAIL_API_KEY
+```
+
+Send one invitation to an address you control and accept it before inviting anyone else.
+
+## Connect an agent
+
+Every agent uses its own access at `/mcp`, sponsored by an active owner. It never uses a person's sign-in. A connected Run Edit Run Business can supply that access. Without one, the person who deploys Lapel can issue a grant.
+
+1. Make a key and keep the file outside the checkout. The command prints the public half.
+
+   ```sh
+   pnpm exec rer agent-grant key --out /private/path/lapel-key.json
+   ```
+
+2. In `.env.deploy`, write `RER_AGENT_INSTALLER_KEYS=` followed by the printed line, exactly as printed. Then set it.
+
+   ```sh
+   pnpm exec rer deploy --env-file .env.deploy --set-secret RER_AGENT_INSTALLER_KEYS
+   ```
+
+3. Issue the grant. It lasts 30 days unless `--expires-in` gives another number of seconds, up to 90 days.
+
+   ```sh
+   pnpm exec rer agent-grant issue --origin https://your-lapel-address --key /private/path/lapel-key.json --job tone-review --scope "reviews:read reviews:write" --agent-id publisher --agent-name "Publishing agent" --out /private/path/lapel-grant.json
+   ```
+
+4. The owner opens `/agents` to see the agent and check the policy. Without a connected Business, a new grant works straight away for every tool its scopes allow. To have a person approve calls first, change the policy there before issuing a grant. With a connected Business, its policy applies instead.
+
+Use `reviews:read` alone for an agent that only checks results. The grant file holds a bearer token, so store it as a secret. [Route a message through Lapel](docs/routing.md) covers the calls.
+
+### Pause or stop agents
+
+The owner can choose **Pause agents** at `/agents`, or **Revoke** beside one agent. People can still sign in and decide while agents are paused. A sending tool that cannot read a current approval should treat the message as not cleared.
+
+## Back up a local copy
+
+Stop Lapel so nothing changes during the backup, then export it.
+
+```sh
+pnpm exec rer dev --stop
+pnpm exec rer export --output exports/lapel.rer
+```
+
+Choose a new file name each time. The archive contains every draft, note and decision with people's names and addresses. Store a copy somewhere private, away from this computer.
+
+| In the archive | Not in the archive |
+| --- | --- |
+| Drafts, revisions, sharing choices, decisions and outcomes | Reviewers' current access |
+| People's names, addresses and roles | Sessions, sign-in links and open invitation links |
+| The record of agent activity | Grants issued with `rer agent-grant` |
+| | Private settings and keys, and the source with its name and colour |
+
+## Restore a local copy
+
+Restore into an empty copy of the same Lapel version or a newer one. In a fresh checkout, install the packages first with `pnpm install --frozen-lockfile`. In a copy that already holds data, [back it up](#back-up-a-local-copy) and run `pnpm exec rer reset --yes`. Put the archive in `exports` with mode 0600.
+
+```sh
+pnpm exec rer import --input exports/lapel.rer
+pnpm exec rer setup --owner-email you@example.com
+pnpm exec rer dev
+```
+
+Use the same owner address as before. Then check these before anyone relies on the queue.
+
+1. **Approvals.** Drafts return in the state they had when the backup was made. One that was withdrawn or replaced later can read Approved again. Compare each approved draft with the tool that wrote it, and withdraw any that no longer stands.
+2. **Newer drafts.** Anything submitted after the backup is missing. Submit it again for a fresh review.
+3. **Reviewers.** Nobody except the owner can sign in. Invite each reviewer again under **Manage**, then **Reviewers**. An invitation from another page does not open the queue. Drafts shared before the restore stay closed to them, so submit a new revision if they need to read one.
+4. **Agents.** Open `/agents`, check the policy and issue new grants.
+
+## Hosted data
+
+In this release `rer export` and `rer import` cover the local copy only. For a hosted copy, `pnpm exec rer export --target remote --output exports/hosted.rer` refuses and prints the exact Cloudflare command to use for your database. It has this form, and needs the credentials that deployed it.
+
+```sh
+npx wrangler d1 export DATABASE --remote --output exports/DATABASE.sql
+```
+
+That file is a full copy of the database, including sign-in records, so protect it as you would a password. Lapel has no supported way to load it back into a hosted copy yet. Take this into account before keeping the only record of a decision there.
+
+## Keep or remove drafts
+
+Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel deletes nothing by itself and has no control to delete one draft or one person's history. Keep personal details out of drafts, and plan for this if the business has retention or erasure duties.
+
+## Update
+
+Version 0.1.0 is the first release, so there is nothing to upgrade from. For a later one, read its entry in [Changes](CHANGELOG.md) and back up first. Merge its tag, then prepare the new version.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec rer setup --non-interactive
+```
+
+Setup applies new migrations and keeps the records. A hosted copy takes the update with `pnpm exec rer deploy --env-file .env.deploy`. If a hosted update misbehaves and both versions have the same migrations, `pnpm exec rer deploy --put-back VERSION_ID` serves the earlier one again. Never edit or remove a migration that has been applied.
+
+## Leave Lapel
+
+The source is MIT licensed and the data is yours, so nothing has to be cancelled with Lapel's authors.
+
+1. Stop the tools that submit drafts, and revoke their access at `/agents`.
+2. Save the history if you need it, using the [local](#back-up-a-local-copy) or [hosted](#hosted-data) steps.
+3. For a local copy, run `pnpm exec rer reset --yes`. Then delete the folder, and any backups you should not keep.
+4. For a hosted copy, run the command below. It deletes the Worker and its database, and it cannot be undone.
+
+```sh
+pnpm exec rer deploy --environment production --remove --env-file .env.deploy
+```
+
+Revoke the Cloudflare token and mail key afterwards.
+
+## If something is wrong
+
+| What you see | What to do |
+| --- | --- |
+| A person has no access to the queue | Check that they are listed under **Reviewers**. A member account from another page is not enough. |
+| A reviewer sees no message you shared | They see only drafts submitted while they had access. Submit a new revision. |
+| An agent call is refused | Use the table in [Route a message through Lapel](docs/routing.md#if-a-call-is-refused) |
+| Deploy names changed files | Commit them, then run the same command again |
+| The decision could not be confirmed | Select **Check again**. The message leaves the queue once a decision is recorded. |
+
+`/health` answers when the Worker is running. `pnpm exec rer doctor` checks a local copy without changing it. The [command contract](SEED-COMMAND-CONTRACT.md) lists every flag and exit code.

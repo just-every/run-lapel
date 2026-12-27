@@ -1,0 +1,114 @@
+import { defineTool, ToolRefusal, type ClassAndFacts, type ToolContext } from '../../modules/agent-door'
+import { list, outcome, QueueError, status, submit, withdraw, type Actor, type DraftInput, type Outcome, type Review } from '../queue'
+import * as schema from './schema'
+
+const clauses = ['LAPEL-AGENT-001']
+const read = { scope: 'reviews:read', readOnly: true, clauses }
+const write = { scope: 'reviews:write', readOnly: false, clauses, outputSchema: schema.receipt }
+
+function actor(tool: ToolContext): Actor {
+  if (!tool.person.active || tool.person.role !== 'owner') {
+    throw new ToolRefusal('forbidden', 'Only an active owner can sponsor a Lapel agent.')
+  }
+  return { kind: 'agent', id: tool.agent.id, name: tool.agent.name, tool }
+}
+
+const sensitive = {
+  classes: ['sensitive' as const],
+  classify(_args: Record<string, unknown>, ctx: ToolContext): ClassAndFacts[] {
+    actor(ctx)
+    return [{ class: 'sensitive', facts: { kind: 'correspondence', measure: 1 } }]
+  },
+}
+
+async function fromQueue<T>(operation: Promise<T>): Promise<T> {
+  try {
+    return await operation
+  } catch (error) {
+    if (!(error instanceof QueueError)) throw error
+    const code = {
+      400: 'invalid_arguments', 403: 'forbidden', 404: 'review_not_found',
+      409: 'review_conflict', 422: 'invalid_arguments', 503: 'reviews_unavailable',
+    }[error.status]
+    throw new ToolRefusal(code, error.message)
+  }
+}
+
+const receipt = ({ id, state, expiresAt }: Review) => ({ result: { id, state, expiresAt } })
+
+export const tools = [
+  defineTool({
+    ...write, ...sensitive, name: 'lapel.submit', title: 'Ask for a human tone review',
+    description: 'Queue permitted final text for one human read. Keep the same source, sourceId and revision for an exact retry. A rewrite or changed context needs a new revision and previousId. Nothing is sent.',
+    inputSchema: schema.submission,
+    classify(args, ctx) {
+      if (String(args.source).trim().toLowerCase() === 'lapel') {
+        throw new ToolRefusal('invalid_arguments', 'Lapel is reserved for drafts the owner creates here. Use the name of the originating tool.', { field: 'source' })
+      }
+      return sensitive.classify(args, ctx)
+    },
+    summary(args) {
+      return {
+        target: { name: 'Tone review for ' + args.venue },
+        text: String(args.body),
+        items: [
+          'Channel ' + args.channel, 'Audience and situation • ' + args.context,
+          ...(args.subject ? ['Subject • ' + args.subject] : []),
+          args.sharing === 'owner' ? 'Owner only' : 'Owner and currently active invited reviewers',
+          'Revision ' + args.revision, ...(args.previousId ? ['Replaces ' + args.previousId] : []),
+          args.expiresAt ? 'Expires at Unix millisecond ' + args.expiresAt : 'Expires in 72 hours',
+        ],
+      }
+    },
+    async run(args, ctx) {
+      return receipt(await fromQueue(submit(ctx.db, actor(ctx), args as unknown as DraftInput)))
+    },
+  }),
+  defineTool({
+    ...read, ...sensitive, name: 'lapel.status', title: 'Check the current review',
+    description: 'Read the exact draft, audience, current state, expiry, decision and reported outcome. A retained decision on a superseded, withdrawn or expired draft cannot clear it for use. Approval covers tone alone.',
+    inputSchema: schema.byId, outputSchema: schema.detail, untrusted: true,
+    async run(args, ctx) {
+      const { decision, ...review } = await fromQueue(status(ctx.db, actor(ctx), String(args.id)))
+      if (!decision) return { result: review }
+      const { by: _reviewer, ...verdict } = decision
+      return { result: { ...review, decision: verdict } }
+    },
+  }),
+  defineTool({
+    ...read, name: 'lapel.list', title: 'List review states',
+    description: 'List review IDs and states newest first. Follow a page with its last ID as before. Default 50 items. Use lapel.status to check the exact words and decision.',
+    inputSchema: schema.page, outputSchema: schema.summaries, classes: ['standard'],
+    classify(args, ctx) {
+      actor(ctx)
+      return [{ class: 'standard', facts: { measure: Number(args.limit ?? 50) } }]
+    },
+    async run(args, ctx) {
+      const page = await fromQueue(list(ctx.db, actor(ctx), args))
+      return { result: { reviews: page.map(({ id, state, createdAt, expiresAt, outcome }) => ({
+        id, state, createdAt, expiresAt, ...(outcome ? { outcome: outcome.result } : {}),
+      })) } }
+    },
+  }),
+  defineTool({
+    ...write, ...sensitive, name: 'lapel.withdraw', title: 'Withdraw a review',
+    description: 'Withdraw one revision from review and further use. This retains its history and does not recall a message.',
+    inputSchema: schema.byId,
+    summary: args => ({ target: { name: 'Withdraw review', id: String(args.id) } }),
+    async run(args, ctx) {
+      return receipt(await fromQueue(withdraw(ctx.db, actor(ctx), String(args.id))))
+    },
+  }),
+  defineTool({
+    ...write, ...sensitive, name: 'lapel.outcome', title: 'Record the source outcome',
+    description: 'Record what the source reports for this exact review ID. Use unknown if evidence is missing. This never sends anything or changes the tone decision.',
+    inputSchema: schema.report,
+    summary: args => ({
+      target: { name: 'Record outcome', id: String(args.id) },
+      items: ['Source reports ' + args.result, ...(args.reference ? ['Reference ' + args.reference] : [])],
+    }),
+    async run(args, ctx) {
+      return receipt(await fromQueue(outcome(ctx.db, actor(ctx), String(args.id), args.result as Outcome, args.reference as string | undefined)))
+    },
+  }),
+]

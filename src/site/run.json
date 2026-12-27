@@ -1,0 +1,10 @@
+{
+  "name": "Lapel",
+  "repository": "https://github.com/just-every/run-lapel",
+  "clone": "npx -y @runeditrun/rer dev just-every/run-lapel",
+  "licence": "MIT",
+  "docs": true,
+  "paths": {
+    "product": null
+  }
+}

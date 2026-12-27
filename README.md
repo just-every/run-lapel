@@ -1,0 +1,65 @@
+# Lapel · A second opinion on tone
+
+Lapel holds a finished email or social post until one person has read it as its audience would. They approve the tone, or return the draft as offensive or unprofessional. Your business still decides whether to use it.
+
+It is free, open-source software that any business can run and change. Each installation has its own database, people and queue.
+
+## Start on your computer
+
+```sh
+curl -fsSL https://runeditrun.com/install.sh | sh -s -- dev just-every/run-lapel
+```
+
+You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js and pnpm. When Lapel is ready, open the link beside `RER_OPEN` on the same computer. That link signs in the owner, so keep it private.
+
+[Run Lapel locally](RUN-LOCALLY.md) covers an existing checkout, stopping, starting again and reviewing as someone else.
+
+## Review your first message
+
+1. Open **Manage**, then **Add message**.
+2. Choose the channel and name the sender or platform. Describe the audience and situation, and enter the exact words. An email also needs its subject.
+3. Leave **Share with active reviewers** off to keep the message to yourself, and select **Add for review**.
+4. Select **Back to reviews**. Choose **Approve tone**, or **Return** with an optional note.
+
+**History** shows each revision and its decision. You can withdraw a message there. A message you added can also be revised, which starts a fresh review.
+
+## What an approval means
+
+An approval is one person's opinion of the tone of one revision for the audience described. It stops applying when that revision is replaced, withdrawn or expired. Reviews expire after 72 hours unless you choose another time.
+
+| Lapel | Your business and its tools |
+| --- | --- |
+| Shows the words and their situation to a reader | Check facts, privacy, law, permissions and channel rules |
+| Records one decision for each revision | Decide who may see a draft |
+| Keeps the history of revisions, decisions and reported outcomes | Decide whether to use the message, then send or publish it |
+
+Reviewers are never asked to check anything except tone, and they cannot release a message.
+
+## Invite a reviewer
+
+The owner can review everything alone. To share the reading, the owner invites other adults one at a time under **Manage**, then **Reviewers**. Being in the business's other tools gives nobody access.
+
+Before inviting someone, settle their agreement to review, any pay and terms, and whether they may see the drafts. Employment, privacy and channel rules that apply to the business still apply here. Do not assume that reviewing may be unpaid. Lapel does not check or record these arrangements.
+
+A reviewer sees only drafts shared while they had access. They may skip a draft, and they can leave at any time under **Account**, then **Leave queue**. [Set up Lapel for a business](ONBOARDING.md#invite-reviewers) has the steps.
+
+## Connect an agent
+
+An agent sponsored by an active owner can submit drafts, check decisions, withdraw drafts and record outcomes at `/mcp`. It cannot make the tone decision. [Route a message through Lapel](docs/routing.md) has a worked example. [Operations](OPERATIONS.md#connect-an-agent) explains how to give it access.
+
+## Limits of this release
+
+- Lapel takes plain text. It has no images, attachments or import from another review tool.
+- It does not suggest wording, send messages or recall them.
+- Stored drafts stay until the whole installation is removed. There is no control to delete one draft, so keep contact details, private conversations and links to customer records out of them.
+- Backup and restore with `rer` work for a local copy. A hosted copy has no restore through `rer` yet. See [Hosted data](OPERATIONS.md#hosted-data).
+
+## More
+
+- [Set up Lapel for a business](ONBOARDING.md)
+- [Host, back up, update or remove it](OPERATIONS.md)
+- [What each part must do and how far it is](CONTRACT.md)
+- [Changes](CHANGELOG.md)
+- [Instructions for coding agents](AGENTS.md)
+
+Lapel uses the [MIT license](LICENSE).

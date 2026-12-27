@@ -1,0 +1,58 @@
+{
+  "schema": "rer-agent-surface/1",
+  "seed": "lapel",
+  "specialist": "tone review",
+  "capabilities": ["tools", "policy", "pause", "audit", "idempotency"],
+  "tools": [
+    { "name": "lapel.submit", "scope": "reviews:write", "readOnly": false, "classes": ["sensitive"], "clauses": ["LAPEL-AGENT-001"] },
+    { "name": "lapel.status", "scope": "reviews:read", "readOnly": true, "classes": ["sensitive"], "clauses": ["LAPEL-AGENT-001"] },
+    { "name": "lapel.list", "scope": "reviews:read", "readOnly": true, "classes": ["standard"], "clauses": ["LAPEL-AGENT-001"] },
+    { "name": "lapel.withdraw", "scope": "reviews:write", "readOnly": false, "classes": ["sensitive"], "clauses": ["LAPEL-AGENT-001"] },
+    { "name": "lapel.outcome", "scope": "reviews:write", "readOnly": false, "classes": ["sensitive"], "clauses": ["LAPEL-AGENT-001"] }
+  ],
+  "resources": [],
+  "notTools": [],
+  "witness": { "tool": "lapel.list", "args": {} },
+  "journey": [
+    {
+      "id": "submit",
+      "tool": "lapel.submit",
+      "args": {
+        "source": "calendar",
+        "sourceId": "workshop",
+        "revision": "draft-1",
+        "channel": "email",
+        "venue": "Workshop team",
+        "context": "Remind registered participants about the start time.",
+        "subject": "Tomorrow’s workshop",
+        "body": "We start at 10 tomorrow. Please bring your notebook.",
+        "sharing": "owner"
+      },
+      "expect": [{ "class": "sensitive" }]
+    },
+    {
+      "id": "status",
+      "tool": "lapel.status",
+      "args": { "id": { "$from": "submit", "pointer": "/id" } },
+      "expect": [{ "class": "sensitive" }]
+    },
+    {
+      "id": "list",
+      "tool": "lapel.list",
+      "args": { "state": "pending" },
+      "expect": [{ "class": "standard" }]
+    },
+    {
+      "id": "withdraw",
+      "tool": "lapel.withdraw",
+      "args": { "id": { "$from": "submit", "pointer": "/id" } },
+      "expect": [{ "class": "sensitive" }]
+    },
+    {
+      "id": "outcome",
+      "tool": "lapel.outcome",
+      "args": { "id": { "$from": "submit", "pointer": "/id" }, "result": "held" },
+      "expect": [{ "class": "sensitive" }]
+    }
+  ]
+}

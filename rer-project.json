@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "projectId": "just-every/run-lapel",
+  "name": "Lapel",
+  "sourceRepository": "https://github.com/just-every/run-lapel",
+  "license": "MIT",
+  "deployment": {
+    "target": "cloudflare-workers",
+    "artifactFile": "rer-worker-artifact.json"
+  },
+  "operations": {
+    "setup": "pnpm install --frozen-lockfile && pnpm exec rer install",
+    "build": "pnpm run build",
+    "verify": "pnpm run verify",
+    "artifact": "node scripts/delivery/base/cli.mjs artifact --config packaging.json",
+    "recovery": "Pause new reviews and decisions. Preserve the exact released source, installation settings and private backup. Restore to separate resources using OPERATIONS.md and verify access, reviewer grants and draft decisions before serving traffic."
+  },
+  "setup": {
+    "path": "rer-setup.json",
+    "sha256": "fe58d3be475c24c7c62272f283a4e59cfc30744cab0af443f4eca86ad7f93718"
+  }
+}
