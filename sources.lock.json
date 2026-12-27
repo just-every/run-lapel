@@ -109,7 +109,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "96752402ccfad4f64d913006e4ed99fefddfd9b5d7f59d0301ffde47dba43511",
+      "sha256": "74f84bc8c355648e6b9a1c249489eeca78270a4a25c5278960bc321c0c88ac64",
       "executable": false
     },
     "CONTRACT.md": {
@@ -137,7 +137,7 @@
       "executable": false
     },
     "HANDOVER.md": {
-      "sha256": "29f98fdc7963dc4a17ea3625f5744118e23f4c330c8db921a6d234164f337b0d",
+      "sha256": "d6260fec031a13bf4516d7d1d4c0834417250cdde10516684a486e43af9ddd01",
       "executable": false
     },
     "HOMEPAGE-VARIANTS.md": {
@@ -401,11 +401,11 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "5071bc3ae82684332b828dc10ee73b9af05aec43b66cc3b8d22a1d22a5d0be14",
+      "sha256": "bce9ec60fa1fcf4f3b31613e865f24da46d6b437a0f5cd96dedd53b40593b4e5",
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "521b3c892c294368c71af0e9682ddddf42dd02bb32125ce67adcc958dab52d09",
+      "sha256": "6dae3debea44b07983ebdc133a74a02f8d09a5ad7b1130aaa676477d0d8bc88e",
       "executable": false
     },
     "rer-project.json": {
@@ -761,7 +761,7 @@
       "executable": false
     },
     "src/lapel/app/Add.tsx": {
-      "sha256": "00db135bc80f3a7ddeb386b5c237ac72a63e7fcddeee9a9bd29d80a378834c6c",
+      "sha256": "ac8d8f03c29d0ec66d6067ab936fa0477d76a1706956c2a1eeffa66fe09ac569",
       "executable": false
     },
     "src/lapel/app/api.ts": {
@@ -785,15 +785,19 @@
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "e1b3595d27aebb07a851c9bf46bf47c69e8aed118a98a6b879c139f7c33cca6f",
+      "sha256": "be30192d832cc9f51c33726c6947069e31788462f98ac07f561c6dab2d7ec5f9",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
-      "sha256": "5159a2646653b6420d1f7cc980dced8f5e467657d3d0575d408d1ca2ac1f112f",
+      "sha256": "e11b2f7c8ffd2d5880f9f269665f0b7d1e11e4cc9935d90b3b1729157c12043e",
       "executable": false
     },
     "src/lapel/app/Sharing.tsx": {
-      "sha256": "93bf019920307cfc0ba0f196b58a1a9970062504ad6536b3af419d110126cab9",
+      "sha256": "3d1348a4e2970283ea2c5e3130bdf4fd65e3d92d75abf68db1509ec673e0f769",
+      "executable": false
+    },
+    "src/lapel/app/useUnsavedChanges.ts": {
+      "sha256": "b00421b4f6d798229118e4c367e7d88c4c67c1ae01cdb8fff888355efb465efb",
       "executable": false
     },
     "src/lapel/door/business.ts": {

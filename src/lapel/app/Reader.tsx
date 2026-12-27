@@ -3,6 +3,7 @@ import type { Card, Reason, Review, Verdict } from '../queue/types'
 import { failure, RequestError, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
 import { ReturnedWork } from './History'
+import { useUnsavedChanges } from './useUnsavedChanges'
 
 type Props = { api: Api, initial: Card[], owner: boolean }
 
@@ -161,6 +162,7 @@ function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, child
   const [locked, setLocked] = useState(advanced)
   const actions = useRef<HTMLDivElement>(null)
   const returnButton = useRef<HTMLButtonElement>(null)
+  useUnsavedChanges(returning && !!note.trim(), 'Discard your unsent return note and leave this page?')
 
   useEffect(() => {
     // On a fast connection two taps can land on different messages.
@@ -188,7 +190,7 @@ function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, child
             <button className="text" disabled={disabled} onClick={toggle}>Cancel</button>
           </div>
           <label htmlFor="note">Note for the writer <span>(optional)</span></label>
-          <textarea id="note" rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} disabled={disabled}/>
+          <textarea id="note" rows={2} maxLength={500} autoComplete="off" value={note} onChange={e => setNote(e.target.value)} disabled={disabled}/>
           <div className="buttons reasons">
             <button disabled={disabled} onClick={() => sendBack('unprofessional')}>Unprofessional</button>
             <button disabled={disabled} onClick={() => sendBack('offensive')}>Offensive</button>

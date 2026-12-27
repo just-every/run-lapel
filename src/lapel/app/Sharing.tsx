@@ -15,7 +15,8 @@ export function SharedWith({ review, active }: { review: Review, active?: Person
   if (review.sharing === 'reviewers') return <>Shared with all reviewers active at submission.</>
   const reader = active?.find(person => person.reviewerGrant === review.reviewerGrant)
   if (!reader) return <>Shared with one reviewer{active && ' whose access has ended'}.</>
-  return <>Shared only with <bdi>{reader.displayName}</bdi> (<bdi>{reader.email}</bdi>).</>
+  return <>Shared with <bdi>{reader.displayName}</bdi> (<bdi>{reader.email}</bdi>).
+    {review.state === 'pending' && ' Either of you can approve the tone or return the message.'}</>
 }
 
 type PickerProps = {
@@ -66,6 +67,7 @@ function Options({ choice, busy, reviewers, change }: PickerProps) {
         <bdi>{person.displayName}<span>{person.email}</span></bdi>
       </label>)}
     </fieldset>
-    <p className="meta">Choose an adult who has agreed to the terms and may read this version.</p>
+    <p className="meta">Choose an adult who has agreed to the terms and may read this version.
+      You or the selected reviewer can approve the tone or return the message. The first decision counts.</p>
   </>
 }

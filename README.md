@@ -25,6 +25,8 @@ You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js 
 
 As the owner, open **Feedback on a returned message** above the next draft. You can read the note without leaving the review you’re writing. If the queue is empty, the note is already visible.
 
+If you follow a link while writing a return note or editing a message, Lapel asks before discarding your work. Choose Cancel to keep writing. Finish before closing the tab or switching apps. Browsers can suppress warnings, especially on phones. Lapel does not save unfinished text.
+
 Choose **View returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review.
 
 **History** shows each revision and its decision. You can withdraw a message there.

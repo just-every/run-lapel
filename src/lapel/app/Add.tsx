@@ -3,6 +3,7 @@ import type { Channel, DraftInput, Review } from '../queue/types'
 import { failure, RequestError, useRead, type Api } from './api'
 import { SharingPicker, SharedWith, useReviewers, type Choice } from './Sharing'
 import { channelNames } from './Message'
+import { useUnsavedChanges } from './useUnsavedChanges'
 
 export function Add({ api, previous }: { api: Api, previous?: string | null }) {
   return previous ? <Revision api={api} id={previous}/> : <DraftForm api={api}/>
@@ -26,11 +27,15 @@ function Revision({ api, id }: { api: Api, id: string }) {
 
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
   const [sourceId] = useState(() => previous?.sourceId ?? crypto.randomUUID())
-  const [channel, setChannel] = useState<Channel>(previous?.channel ?? 'email')
+  const initialChannel = previous?.channel ?? 'email'
+  const [channel, setChannel] = useState<Channel>(initialChannel)
   const [choice, setChoice] = useState<Choice>({ sharing: 'owner' })
+  const [edited, setEdited] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState<Review>()
+  const dirty = edited || channel !== initialChannel || choice.sharing !== 'owner'
+  useUnsavedChanges(!saved && dirty, 'Discard your unsaved changes to this message and leave this page?')
   const reviewers = useReviewers(api, choice.sharing !== 'owner')
   const selected = reviewers.active?.some(person => person.reviewerGrant === choice.reviewerGrant)
   const ready = !busy && (choice.sharing === 'owner' ||
@@ -38,6 +43,11 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
   const problem = choice.reviewerGrant && selected === false
     ? 'That reviewer’s access changed. Choose again before submitting.'
     : error
+
+  function checkEdits(event: FormEvent<HTMLFormElement>) {
+    const fields = event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="radio"]), textarea')
+    setEdited(Array.from(fields).some(field => field.value !== field.defaultValue || field.validity.badInput))
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -81,22 +91,24 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
     <h1>{previous ? 'Revise message' : 'Add message'}</h1>
     <p className="hint">{previous ? 'This replaces the earlier version and needs a fresh review.'
       : 'Include the exact words. Leave out private threads and contact details.'}</p>
-    <form className="paper inset stack" onSubmit={submit} autoComplete="off">
+    <form className="paper inset stack" onChange={checkEdits} onSubmit={submit} autoComplete="off">
       {previous?.decision?.reason && <p className="feedback">
         Returned as {previous.decision.reason}.{previous.decision.note && <span dir="auto">{previous.decision.note}</span>}
       </p>}
       <div className="pair">
         <div><label htmlFor="channel">Channel</label>
-          <select id="channel" value={channel} onChange={event => setChannel(event.target.value as Channel)}>
+          <select id="channel" value={channel} disabled={busy} onChange={event => setChannel(event.target.value as Channel)}>
             {Object.entries(channelNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
           </select>
         </div>
-        <label>Sender or platform<input name="venue" required maxLength={200} defaultValue={previous?.venue}/></label>
+        <label>Sender or platform<input name="venue" disabled={busy} required maxLength={200} defaultValue={previous?.venue}/></label>
       </div>
-      <div><label htmlFor="context">Audience and situation</label><textarea id="context" name="context" rows={2} required maxLength={2000} defaultValue={previous?.context}/></div>
-      {channel === 'email' && <label>Subject<input name="subject" required maxLength={1000} defaultValue={previous?.subject}/></label>}
-      <div><label htmlFor="body">Message</label><textarea id="body" name="body" rows={5} required maxLength={50000} defaultValue={previous?.body}/></div>
-      <label>Expires <span>(leave blank for 72 hours)</span><input type="datetime-local" name="expiry"/></label>
+      <div><label htmlFor="context">Audience and situation</label><textarea id="context" name="context" disabled={busy} rows={2} required maxLength={2000} defaultValue={previous?.context}/></div>
+      <div hidden={channel !== 'email'}>
+        <label>Subject<input name="subject" disabled={busy || channel !== 'email'} required maxLength={1000} defaultValue={previous?.subject}/></label>
+      </div>
+      <div><label htmlFor="body">Message</label><textarea id="body" name="body" disabled={busy} rows={5} required maxLength={50000} defaultValue={previous?.body}/></div>
+      <label>Expires <span>(leave blank for 72 hours)</span><input type="datetime-local" name="expiry" disabled={busy}/></label>
       <SharingPicker choice={choice} busy={busy}
         reviewers={{ ...reviewers, refresh: () => { setError(''); reviewers.refresh() } }}
         change={next => { setError(''); setChoice(next) }}/>

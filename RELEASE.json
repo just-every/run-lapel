@@ -1,7 +1,7 @@
 {
   "version": "0.1.2",
   "previousVersion": "0.1.1",
-  "publicReleaseNotes": "Owners can open feedback on a returned message while other messages are waiting. For a connected draft, the feedback shows the original item and revision so you can edit the right one. Reviewers still see one message at a time.",
+  "publicReleaseNotes": "Owners can read feedback while other messages are waiting and identify the exact version to fix. Lapel asks before a link discards unfinished edits. When you select one reader, it confirms that either of you can decide.",
   "migrations": [],
   "breaking": false,
   "agentUpdateInstructions": "From 0.1.1, keep the existing store and settings. No new migrations. Follow Update in OPERATIONS.md. Check returned feedback against History using a fictional draft. From 0.1.0, also follow the instructions for migration 0050 before assigning a single reviewer.",

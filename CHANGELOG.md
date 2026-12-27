@@ -2,6 +2,8 @@
 
 ## 0.1.2
 
+- Lapel asks before a link takes you away from an unfinished return note or message.
+- When you choose one reader, the confirmation explains that either of you can decide.
 - Owners can read feedback while another message is waiting. The note stays separate from the open review.
 - Connected drafts show their source item and revision next to the feedback. Two emails with the same subject can be told apart.
 - No database changes from 0.1.1.

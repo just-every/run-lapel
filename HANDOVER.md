@@ -8,6 +8,8 @@ Signed by Codex, 27 December 2026 UTC.
 
 In two local sessions an invited reader sent back a message while the owner was writing a note on another draft. The owner refocused the window, opened the feedback and kept the unfinished note. Two identical subjects with different source items and revisions matched their History entries on 320, 390, 1360 and 1440 pixel views, with and without other work waiting. A rewrite in Lapel went back to the owner for a fresh decision.
 
+A first-time owner followed the revision link while typing a note for another message and lost that note. The revised app asks before discarding the note or changed form. Cancel kept the text on the revision link, the home link and browser Back in a local Chromium run. No prompt appeared after submission or after reverting the edits. A completed revision showed that either the owner or the chosen reader could decide. Unsubmitted text lives only in the form. A browser can suppress its own warning when leaving the page.
+
 These checks used fictional drafts in a desktop browser, including narrow views. They did not test a physical phone, a hosted installation or sending. There is no new migration from 0.1.1.
 
 ## Choosing one reviewer

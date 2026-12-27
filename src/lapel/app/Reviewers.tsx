@@ -53,7 +53,8 @@ export function Reviewers({ api }: { api: Api }) {
       </form>
       {receipt && <Invitation result={receipt}/>}
       <div className="meta">
-        <p>Reviewers can only read messages shared with them while they’re active.</p>
+        <p>Reviewers see only messages shared with them while they’re active.
+          You or any reviewer you share with can approve the tone or return the message.</p>
         {value?.people.some(person => person.status === 'active' && person.reviewerNumber) &&
           <p className="hint">If a request on hold shows a reviewer number, match it in full to one person here. Check their email before approving.</p>}
       </div>
