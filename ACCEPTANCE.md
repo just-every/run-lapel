@@ -8,12 +8,12 @@ The primary journey: The owner's agent submits the exact words, one person reads
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 0 | 4 | 0 | 4 |
+| Core | 4 | 0 | 0 | 4 |
 | Agent surface | 0 | 1 | 0 | 1 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 0 | 5 | 0 | 5 |
+| Full target | 4 | 1 | 0 | 5 |
 
-Judged from the code and tests at commit `a4492b073125` (27 December 2026). That is the public Run Edit Run Base commit this edition is built on, read together with the Lapel 0.1.0 source in this repository. Local runs that day covered most acceptance points on pre-release builds with made-up messages and people. Parts of the product changed afterwards, so every clause stays partial until the runs are repeated on the release build. Field proof register: 4 rows; 0 passed, 0 failed, 4 not run.
+Judged from the code and tests at commit `503dfe124de7` (27 December 2026). The local runs used the installed application, synthetic drafts, disposable databases and an emulated phone. [First release checks](HANDOVER.md) describes the additional runtime test isolation and the limits of this evidence. The field checks above remain open. Field proof register: 4 rows; 0 passed, 0 failed, 4 not run.
 
 ## Core
 
@@ -21,7 +21,7 @@ Judged from the code and tests at commit `a4492b073125` (27 December 2026). That
 
 #### LAPEL-REVIEW-001 — Submit the exact words for one read
 
-Core · published · **partial**
+Core · published · **done**
 
 **Requirement.** An owner or the owner's agent can submit one finished email, post, reply or direct message as plain text. Each submission carries the sender or platform name, the audience and situation, the exact words and who may read it. An email also carries its subject. Once submitted, a revision never changes.
 
@@ -32,14 +32,14 @@ Core · published · **partial**
 3. A rewrite names the latest review and takes its place. A rewrite that names an older review is refused and changes nothing.
 4. A submission with no expiry lasts 72 hours. A chosen expiry must be in the future.
 
-**Evidence.** `tests/door/agent.test.mjs` and `src/lapel/queue/submit.ts`
-**Gap.** A pre-release run covered all four points. The public test covers the exact retry and the accepted rewrite. It does not cover the refusals, the 72 hours or a past expiry. The release build has not been run.
+**Evidence.** `tests/door/agent.test.mjs`, `tests/door/people.test.mjs` and `HANDOVER.md`
+**Gap.** None.
 
 ### Read and decide
 
 #### LAPEL-READ-001 — Read as the audience would and decide
 
-Core · published · **partial**
+Core · published · **done**
 
 **Requirement.** The person reading sees the channel, the sender or platform, the audience and situation, any subject and the full text. They answer one question about tone. They can approve the draft or return it as offensive or unprofessional, with a short note if they wish. They are not asked to check facts, rules or whether the message should go out.
 
@@ -51,14 +51,14 @@ Core · published · **partial**
 4. A draft that has been replaced, withdrawn or has expired can no longer be decided, and the reader is told why.
 5. The next draft opens without the last decision beside it. An owner who comes back to an open draft that someone else has decided is told that it is no longer waiting.
 
-**Evidence.** `tests/door/people.test.mjs` and `src/lapel/app/Reader.tsx`
-**Gap.** Pre-release runs covered points 1 to 3, using a desktop screen and an emulated phone. For point 4 they covered withdrawn and expired drafts but recorded no attempt on a replaced one. A first-use run found the last decision shown beside the next draft and a decided draft still open for the owner. Both have been changed, and point 5 has not been run.
+**Evidence.** `tests/door/people.test.mjs` and `HANDOVER.md`
+**Gap.** None.
 
 ### Choose who reads
 
 #### LAPEL-SHARE-001 — Share a draft with invited adults
 
-Core · published · **partial**
+Core · published · **done**
 
 **Requirement.** The owner can read every draft. The owner can also invite other adults, one at a time, once the business has settled that they may review. Each invitation is for one person, and each submission says whether it is for the owner alone or for invited reviewers too. An invitation gives access to shared drafts and nothing else in the business. This narrows BASE-ROLE-001 to individual drafts.
 
@@ -70,14 +70,14 @@ Core · published · **partial**
 4. If an invitation email cannot be sent, the owner is told. They get that person's single-use link to pass on, or nobody is added.
 5. A draft marked for reviewers is refused while no reviewer is active. The answer says what to do next. Nothing is stored, an earlier revision stays as it was and the sharing choice is never changed for the person.
 
-**Evidence.** `tests/door/people.test.mjs`, `src/lapel/people/index.ts` and `src/lapel/queue/submit.ts`
-**Gap.** Pre-release runs in the product covered an invitation passed on by link, an owner-only draft and a late joiner. Removal, leaving and failed email were tested on Lapel's people code with local accounts, and not yet in the assembled product. A first-use run found that sharing with nobody active was accepted and left the draft unreadable to later reviewers. The refusal in point 5 now exists and has not been run in the assembled product. No real email has been sent.
+**Evidence.** `tests/door/people.test.mjs`, `tests/door/agent.test.mjs` and `HANDOVER.md`
+**Gap.** None.
 
 ### Use the answer
 
 #### LAPEL-USE-001 — Keep an approval tied to its exact words
 
-Core · published · **partial**
+Core · published · **done**
 
 **Requirement.** An approval is an answer about tone for one revision until it expires. The owner or the owner's agent can check whether it still stands and withdraw the draft. The agent can record what the originating tool did with it. Lapel never sends a message, and an approval is not permission to send one.
 
@@ -88,8 +88,8 @@ Core · published · **partial**
 3. The agent can record that the text was used, was held or has an unknown outcome. The report changes neither the decision nor whether the text may be used.
 4. A later report cannot turn a recorded use into a hold or an unknown outcome.
 
-**Evidence.** `tests/door/agent.test.mjs` and `src/lapel/queue/change.ts`
-**Gap.** A pre-release run covered all four points, including a live expiry. The public test does not cover expiry or a later report that tries to undo a recorded use. The release build has not been run.
+**Evidence.** `tests/door/people.test.mjs` and `HANDOVER.md`
+**Gap.** None.
 
 ## Agent surface
 
@@ -127,8 +127,8 @@ Agent surface · target · **partial**
 4. An agent with only the reading scope cannot submit, withdraw or record an outcome. A submission returns an ID, a state and an expiry without repeating the text.
 5. An agent whose sponsor is not an active owner is refused, and nothing changes.
 
-**Evidence.** `tests/door/agent.test.mjs` and `agent-surface.json`
-**Gap.** Pre-release runs covered points 1 to 3 and a submission refused to a reading grant. Withdrawal and outcomes with only that grant, and an owner sponsor who is no longer active, have no recorded Lapel run. The release build has not been run.
+**Evidence.** `tests/door/agent.test.mjs`, `tests/door/people.test.mjs` and `HANDOVER.md`
+**Gap.** The code checks for an active owner. The product runs covered revocation and Business Stop. They did not independently exercise an owner becoming inactive.
 
 ## Later
 

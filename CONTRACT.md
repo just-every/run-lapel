@@ -181,18 +181,18 @@ These need an observed run outside this repository. None has been run yet.
 
 ## Status
 
-Judged from the code and tests at commit `a4492b073125` (27 December 2026). That is the public Run Edit Run Base commit this edition is built on, read together with the Lapel 0.1.0 source in this repository. Local runs that day covered most acceptance points on pre-release builds with made-up messages and people. Parts of the product changed afterwards, so every clause stays partial until the runs are repeated on the release build.
+Judged from the code and tests at commit `503dfe124de7` (27 December 2026). The local runs used the installed application, synthetic drafts, disposable databases and an emulated phone. [First release checks](HANDOVER.md) describes the additional runtime test isolation and the limits of this evidence. The field checks above remain open.
 
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 0 | 4 | 0 | 4 |
+| Published | 4 | 0 | 0 | 4 |
 | Target and push further | 0 | 1 | 0 | 1 |
-| All | 0 | 5 | 0 | 5 |
+| All | 4 | 1 | 0 | 5 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
-| `LAPEL-REVIEW-001` | Submit the exact words for one read | published | partial | `tests/door/agent.test.mjs` and `src/lapel/queue/submit.ts` | A pre-release run covered all four points. The public test covers the exact retry and the accepted rewrite. It does not cover the refusals, the 72 hours or a past expiry. The release build has not been run. |
-| `LAPEL-READ-001` | Read as the audience would and decide | published | partial | `tests/door/people.test.mjs` and `src/lapel/app/Reader.tsx` | Pre-release runs covered points 1 to 3, using a desktop screen and an emulated phone. For point 4 they covered withdrawn and expired drafts but recorded no attempt on a replaced one. A first-use run found the last decision shown beside the next draft and a decided draft still open for the owner. Both have been changed, and point 5 has not been run. |
-| `LAPEL-SHARE-001` | Share a draft with invited adults | published | partial | `tests/door/people.test.mjs`, `src/lapel/people/index.ts` and `src/lapel/queue/submit.ts` | Pre-release runs in the product covered an invitation passed on by link, an owner-only draft and a late joiner. Removal, leaving and failed email were tested on Lapel's people code with local accounts, and not yet in the assembled product. A first-use run found that sharing with nobody active was accepted and left the draft unreadable to later reviewers. The refusal in point 5 now exists and has not been run in the assembled product. No real email has been sent. |
-| `LAPEL-USE-001` | Keep an approval tied to its exact words | published | partial | `tests/door/agent.test.mjs` and `src/lapel/queue/change.ts` | A pre-release run covered all four points, including a live expiry. The public test does not cover expiry or a later report that tries to undo a recorded use. The release build has not been run. |
-| `LAPEL-AGENT-001` | Run the review from the owner's agent | target | partial | `tests/door/agent.test.mjs` and `agent-surface.json` | Pre-release runs covered points 1 to 3 and a submission refused to a reading grant. Withdrawal and outcomes with only that grant, and an owner sponsor who is no longer active, have no recorded Lapel run. The release build has not been run. |
+| `LAPEL-REVIEW-001` | Submit the exact words for one read | published | done | `tests/door/agent.test.mjs`, `tests/door/people.test.mjs` and `HANDOVER.md` | |
+| `LAPEL-READ-001` | Read as the audience would and decide | published | done | `tests/door/people.test.mjs` and `HANDOVER.md` | |
+| `LAPEL-SHARE-001` | Share a draft with invited adults | published | done | `tests/door/people.test.mjs`, `tests/door/agent.test.mjs` and `HANDOVER.md` | |
+| `LAPEL-USE-001` | Keep an approval tied to its exact words | published | done | `tests/door/people.test.mjs` and `HANDOVER.md` | |
+| `LAPEL-AGENT-001` | Run the review from the owner's agent | target | partial | `tests/door/agent.test.mjs`, `tests/door/people.test.mjs` and `HANDOVER.md` | The code checks for an active owner. The product runs covered revocation and Business Stop. They did not independently exercise an owner becoming inactive. |

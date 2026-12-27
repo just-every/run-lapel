@@ -77,7 +77,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "019c53b7ec30b7b2d38935cf626e7d057a5ec392d275d3ab502be35ade4ecf2c",
+      "sha256": "e6e2e3b595305f463c8583a5beb4e7948f4cec7182368b94c6bca24dceaaace2",
       "executable": false
     },
     "agent-surface.json": {
@@ -101,7 +101,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "a843d66ed18059ecfc052294163efe0be5ab9e5b8d88bf696912fd188a05d263",
+      "sha256": "6f107a64cdce2c32e91354e770aa7e916abc18cb27c162b25a124af1e4923ab1",
       "executable": false
     },
     "deploy-site.json": {
@@ -113,7 +113,7 @@
       "executable": false
     },
     "docs/CLAIMS.md": {
-      "sha256": "2fe640962d50c91fb96782c306e2f31e835dc07d5389b40eebf9ad1840834013",
+      "sha256": "1b2fec48d904829436490175d8f32af7cfd8db0e12bfc4794a75d4146c1d4b9d",
       "executable": false
     },
     "docs/routing.md": {
@@ -125,7 +125,7 @@
       "executable": false
     },
     "HANDOVER.md": {
-      "sha256": "97cdec8e214919560ab48b6e6ae097134f9262efd86b66dbf2ca537025fe1f6f",
+      "sha256": "861d26625ab6b49aeabd2888309bb8fe36dd6f254db9caf88d67a329291ec085",
       "executable": false
     },
     "HOMEPAGE-VARIANTS.md": {
@@ -2433,7 +2433,7 @@
       "executable": false
     },
     "tests/runtime.mjs": {
-      "sha256": "975134b9466f141f3a63d12d056198482cc2664db5138032b6cae6262e75d88c",
+      "sha256": "f88d87da235c0ebea73641ebff26b813918c40511c0f723116139d526c2da871",
       "executable": false
     },
     "tests/typecheck-checks.mjs": {

@@ -3,21 +3,35 @@ const queued=await queuedEntrypoint(import.meta.url,'verify:runtime');if(queued!
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { stripVTControlCharacters } from 'node:util'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-// The installed homepage reads the claim state from D1: run the emitted Worker
-// on its own migrated store, never the checkout's local data.
-const persist = await mkdtemp(join(tmpdir(), 'lapel-runtime-'))
-execFileSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', persist, '--config', 'dist/server/wrangler.json'], { stdio: 'pipe', env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } })
-const worker = spawn(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'dev', '--inspector-port', '0', '--local', '--persist-to', persist, '--ip', '127.0.0.1', '--config', 'dist/server/wrangler.json', '--port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] })
+const project = fileURLToPath(new URL('..', import.meta.url))
+const wrangler = join(project, 'node_modules/wrangler/bin/wrangler.js')
+// Wrangler writes .wrangler beside the config it is given. Run the emitted
+// Worker from a copy in the same layout, with its own migrated store, so the
+// build stays exactly as packaged and the checkout's local data is never read.
+const workspace = await realpath(await mkdtemp(join(tmpdir(), 'lapel-runtime-')))
+const persist = join(workspace, 'state')
+const config = join(workspace, 'dist/server/wrangler.json')
+const options = { cwd: workspace, env: {
+  ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false',
+  WRANGLER_CACHE_DIR: join(workspace, 'cache'), WRANGLER_LOG_PATH: join(workspace, 'logs'), WRANGLER_REGISTRY_PATH: join(workspace, 'registry'),
+} }
+let worker
 let output = ''
-worker.stdout.on('data', chunk => { output += chunk })
-worker.stderr.on('data', chunk => { output += chunk })
 // Wrangler owns the ephemeral socket; consume its actual advertised address.
 let origin
 try {
+  for (const path of ['dist/server', 'dist/client', 'migrations/core']) {
+    await cp(join(project, path), join(workspace, path), { recursive: true })
+  }
+  execFileSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', persist, '--config', config], { ...options, stdio: 'pipe' })
+  worker = spawn(process.execPath, [wrangler, 'dev', '--inspector-port', '0', '--local', '--persist-to', persist, '--ip', '127.0.0.1', '--config', config, '--port', '0'], { ...options, stdio: ['ignore', 'pipe', 'pipe'] })
+  worker.stdout.on('data', chunk => { output += chunk })
+  worker.stderr.on('data', chunk => { output += chunk })
   let ready = false
   for (let attempt = 0; attempt < 120; attempt++) {
     if (worker.exitCode !== null) throw new Error(output)
@@ -40,7 +54,9 @@ try {
   }
   console.log('Checked the emitted Worker health, installed homepage and missing routes')
 } finally {
-  worker.kill('SIGTERM')
-  await new Promise(resolve => worker.exitCode !== null ? resolve() : worker.once('exit', resolve))
-  await rm(persist, { recursive: true, force: true })
+  if (worker) {
+    worker.kill('SIGTERM')
+    await new Promise(resolve => worker.exitCode !== null ? resolve() : worker.once('exit', resolve))
+  }
+  await rm(workspace, { recursive: true, force: true })
 }
