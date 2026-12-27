@@ -16,7 +16,9 @@ export interface Row {
   context: string
   subject: string | null
   body: string
-  sharing: Sharing
+  sharing: Exclude<Sharing, 'named'>
+  /** Set on `reviewers` alone, and narrows it to the one named reviewer. */
+  reviewer_grant: string | null
   created_at: number
   expires_at: number
   expiry_chosen: number
@@ -81,7 +83,7 @@ export function toReview(row: Row, now: number): Review {
     ...toCard(row),
     source: row.source, sourceId: row.source_id, revision: row.revision,
     ...(row.previous_id === null ? {} : { previousId: row.previous_id }),
-    sharing: row.sharing,
+    ...(row.reviewer_grant === null ? { sharing: row.sharing } : { sharing: 'named', reviewerGrant: row.reviewer_grant }),
     state: stateAt(row, now),
     ...(row.decision === null ? {} : { decision: {
       choice: row.decision,

@@ -88,15 +88,18 @@ Buffer covers approval of draft posts in [its guide to managing drafts](https://
 
 #### LAPEL-SHARE-001 — Share a draft with invited adults
 
-**Requirement.** The owner can read every draft. The owner can also invite other adults, one at a time, once the business has settled that they may review. Each invitation is for one person, and each submission says whether it is for the owner alone or for invited reviewers too. An invitation gives access to shared drafts and nothing else in the business. This narrows BASE-ROLE-001 to individual drafts.
+**Requirement.** The owner can read every draft. The owner can also invite other adults, one at a time, once the business has settled that they may review. Each invitation is for one person. Each submission says whether it is for the owner alone, for one named reviewer or for all active reviewers. The owner can answer in every case. An invitation gives access to shared drafts and nothing else in the business. This narrows BASE-ROLE-001 to individual drafts.
 
 **Acceptance.**
 
 1. A draft marked for the owner never appears to a reviewer. A reviewer who tries to decide it gets the same answer as for a draft that does not exist.
-2. A shared draft can be read and decided by the owner and by reviewers who were active when it arrived. Someone who accepts an invitation later does not see it.
+2. A draft shared with all reviewers can be read and decided by the owner and by reviewers who were active when it arrived. Someone who accepts an invitation later does not see it.
 3. The owner can remove a reviewer, and a reviewer can leave. Either ends their access at their next request. A new invitation does not bring back drafts from their earlier access.
 4. If an invitation email cannot be sent, the owner is told. They get that person's single-use link to pass on, or nobody is added.
 5. A draft marked for reviewers is refused while no reviewer is active. The answer says what to do next. Nothing is stored, an earlier revision stays as it was and the sharing choice is never changed for the person.
+6. A draft for one named reviewer can be read and decided by the owner and that person. To every other reviewer it is the same as a draft that does not exist.
+7. A draft for a named reviewer who is not active is refused in the same way as point 5, and it never goes to anyone else instead. If that person leaves and joins again, a new revision has to name them afresh.
+8. When the owner adds a message or rewrites one in Lapel, it starts with the owner alone. A rewrite does not carry over the earlier sharing choice.
 
 ### Use the answer
 
@@ -133,7 +136,7 @@ Buffer covers approval of draft posts in [its guide to managing drafts](https://
 
 **How calls get their class.** A call that carries, reads or changes a draft counts one item of correspondence as sensitive. A list returns no draft text and counts as standard.
 
-**Not tools, and why.** LAPEL-READ-001 has no tool because its value is a person's own reading. Inviting and removing reviewers stays with the signed-in owner in this release.
+**Not tools, and why.** LAPEL-READ-001 has no tool because its value is a person's own reading. Inviting and removing reviewers stays with the signed-in owner in this release. So does choosing whom an agent may name. The owner gives the agent that reviewer's private reference, and no tool lists reviewers.
 
 **Resources, events and prompts.** None in this release.
 
@@ -146,6 +149,7 @@ Buffer covers approval of draft posts in [its guide to managing drafts](https://
 3. The agent sees the decision, its reason, its note and its time. It does not see who decided.
 4. An agent with only the reading scope cannot submit, withdraw or record an outcome. A submission returns an ID, a state and an expiry without repeating the text.
 5. An agent whose sponsor is not an active owner is refused, and nothing changes.
+6. With the reference the owner supplied, an agent submits a draft for one named reviewer and reads the same choice back in its status. A missing, unknown or out-of-date reference is refused and nothing is shared.
 
 ## Field proof register
 

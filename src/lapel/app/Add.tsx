@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Channel, DraftInput, Review } from '../queue/types'
 import { failure, RequestError, useRead, type Api } from './api'
-import type { Person } from '../people'
+import { SharingPicker, SharedWith, useReviewers, type Choice } from './Sharing'
 import { channelNames } from './Message'
 
 export function Add({ api, previous }: { api: Api, previous?: string | null }) {
@@ -27,13 +27,17 @@ function Revision({ api, id }: { api: Api, id: string }) {
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
   const [sourceId] = useState(() => previous?.sourceId ?? crypto.randomUUID())
   const [channel, setChannel] = useState<Channel>(previous?.channel ?? 'email')
-  const [share, setShare] = useState(false)
+  const [choice, setChoice] = useState<Choice>({ sharing: 'owner' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState<Review>()
-  const reviewers = useRead<{ people: Person[] }>(api, share ? '/api/reviewers' : null)
-  const active = reviewers.value?.people.filter(person => person.status === 'active').length
-  const ready = !busy && (!share || !!active)
+  const reviewers = useReviewers(api, choice.sharing !== 'owner')
+  const selected = reviewers.active?.some(person => person.reviewerGrant === choice.reviewerGrant)
+  const ready = !busy && (choice.sharing === 'owner' ||
+    (choice.sharing === 'named' ? selected : !!reviewers.active?.length))
+  const problem = choice.reviewerGrant && selected === false
+    ? 'That reviewer’s access changed. Choose again before submitting.'
+    : error
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,7 +51,7 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       revision: previous ? String(Number(previous.revision) + 1) : '1',
       channel, venue: field('venue'), context: field('context'),
       subject: field('subject') || undefined, body: field('body'),
-      sharing: share ? 'reviewers' : 'owner', expiresAt,
+      ...choice, expiresAt,
     }
     setBusy(true)
     setError('')
@@ -59,16 +63,14 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       setError(err instanceof RequestError && err.status === 409
         ? 'This version is already on file. Check the latest message in history before revising it.'
         : failure(err))
-      if (share) reviewers.refresh()
+      if (choice.sharing !== 'owner') reviewers.refresh()
       setBusy(false)
     }
   }
 
   if (saved) return <section className="stack">
     <h1 role="status">{previous ? 'Revision submitted.' : 'Message submitted.'}</h1>
-    <p>{saved.sharing === 'reviewers'
-      ? <>Shared for review. {active} active {active === 1 ? 'reviewer' : 'reviewers'} at last check.</>
-      : 'Only you can review this message.'}</p>
+    <p><SharedWith review={saved} active={reviewers.active}/></p>
     <div className="buttons">
       <a className="primary" href="/app?view=history">History</a>
       <a href="/app?view=add">Add another</a>
@@ -95,36 +97,11 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       {channel === 'email' && <label>Subject<input name="subject" required maxLength={1000} defaultValue={previous?.subject}/></label>}
       <div><label htmlFor="body">Message</label><textarea id="body" name="body" rows={5} required maxLength={50000} defaultValue={previous?.body}/></div>
       <label>Expires <span>(leave blank for 72 hours)</span><input type="datetime-local" name="expiry"/></label>
-      <div>
-        <label className="check"><input type="checkbox" disabled={busy} checked={share} onChange={event => {
-          setShare(event.target.checked)
-          setError('')
-        }}/>Share with active reviewers</label>
-        {share
-          ? <SharingGuidance count={active} error={reviewers.error} check={() => { setError(''); reviewers.refresh() }}/>
-          : <p className="meta">Only you can review this message.</p>}
-      </div>
-      {error && <p role="alert">{error} <a href="/app?view=history">History</a></p>}
+      <SharingPicker choice={choice} busy={busy}
+        reviewers={{ ...reviewers, refresh: () => { setError(''); reviewers.refresh() } }}
+        change={next => { setError(''); setChoice(next) }}/>
+      {problem && <p role="alert">{problem} <a href="/app?view=history">History</a></p>}
       <button className="primary" disabled={!ready}>{previous ? 'Submit revision' : 'Add for review'}</button>
     </form>
   </>
-}
-
-function SharingGuidance({ count, error, check }: { count?: number, error: string, check: () => void }) {
-  if (error) return <>
-    <p role="alert">{error}</p>
-    <button type="button" onClick={check}>Check again</button>
-  </>
-  if (count === undefined) return <p role="status">Checking reviewers…</p>
-  if (count === 0) return <div className="feedback">
-    <p role="status"><strong>No active reviewers.</strong> Wait until someone accepts before sharing. People who join later can’t see this version.</p>
-    <div className="buttons">
-      <a href="/app?view=reviewers" target="_blank" rel="noopener">Invite reviewer ↗</a>
-      <button type="button" className="text" onClick={check}>Check again</button>
-    </div>
-    <p className="meta">Uncheck sharing to review it yourself.</p>
-  </div>
-  return <p className="meta" role="status">
-    <strong>{count} active {count === 1 ? 'reviewer' : 'reviewers'}.</strong> Share only if everyone is an adult, has agreed to terms and may read this message.
-  </p>
 }

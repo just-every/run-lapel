@@ -1,10 +1,18 @@
-# Lapel 0.1.0 first release
+# Lapel 0.1.1 · Choose a reviewer
 
 Signed by Codex, 27 December 2026 UTC.
 
-**Ready for first-release verification as an installable seed.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+**New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
 
-## What was exercised
+## Choosing one reviewer
+
+The owner chose between two active reviewers with the same name, using their different addresses. Only the chosen person and the owner could see the draft. That reader returned it as unprofessional. The owner revised it, explicitly selected the same reader and received an approval of the new text. A later invitation opened neither version. An earlier invitation could not be reused after removal. The owner could still answer a named draft.
+
+This local run used the app on desktop and a phone-sized browser, test people and mail disabled. The emitted Worker checks in `tests/door/people.test.mjs` cover the named choice through the agent and owner routes. The earlier Worker refused an unsupported named submission. It did not share the text with everyone.
+
+The 0.1.0 store kept four review records and six reader assignments after the new migration. Both the earlier and updated local archives restored the same owner history in fresh stores. A new invitation did not pick up old work. See [Update](OPERATIONS.md#update) before applying the migration.
+
+## Earlier checks
 
 These checks used fictional people and messages. No outreach was sent. The integrated code at `503dfe124de7` ran with Node 22.20.0 and the pinned CLI. A subsequent change makes the runtime check use an isolated copy of the emitted Worker so its temporary files stay out of the distributable. It does not change the Worker.
 

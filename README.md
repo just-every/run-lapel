@@ -18,7 +18,7 @@ You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js 
 
 1. Open **Manage**, then **Add message**.
 2. Choose the channel and name the sender or platform. Describe the audience and situation, and enter the exact words. An email also needs its subject.
-3. Leave **Share with active reviewers** off to keep the message to yourself, and select **Add for review**.
+3. Keep the message to yourself, which is how each one starts, and select **Add for review**.
 4. Select **Back to reviews**. Choose **Approve tone**, or **Return** with an optional note.
 
 **History** shows each revision and its decision. You can withdraw a message there. A message you added can also be revised, which starts a fresh review.
@@ -41,7 +41,9 @@ The owner can review everything alone. To share the reading, the owner invites o
 
 Before inviting someone, settle their agreement to review, any pay and terms, and whether they may see the drafts. Employment, privacy and channel rules that apply to the business still apply here. Do not assume that reviewing may be unpaid. Lapel does not check or record these arrangements.
 
-A reviewer sees only drafts shared while they had access. They may skip a draft, and they can leave at any time under **Account**, then **Leave queue**. [Set up Lapel for a business](ONBOARDING.md#invite-reviewers) has the steps.
+Every message and every rewrite starts private to the owner. For each one, the owner can keep it that way, share it with one reviewer by name, or choose to share it with everyone who is active. The owner can always answer, whoever else can read it.
+
+A reviewer sees the exact words and their situation, and only for drafts shared with them while they had access. They need no password or access to the business's mail or social accounts. They may skip a draft, and they can leave at any time under **Account**, then **Leave queue**. [Set up Lapel for a business](ONBOARDING.md#invite-reviewers) has the steps.
 
 ## Connect an agent
 

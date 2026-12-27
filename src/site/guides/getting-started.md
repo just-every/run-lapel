@@ -20,6 +20,6 @@ Leave the terminal running while you use Lapel. To stop, press Control and C tog
 
 ## Start with one message
 
-Open Manage, then Add message. Choose a draft you’re allowed to review here. Leave sharing off to keep it to yourself. Select Add for review, then Back to reviews.
+Open Manage, then Add message. Choose a draft you’re allowed to review here. Each message starts private to you, so you can keep it to yourself. Select Add for review, then Back to reviews.
 
 Your local copy stays on this computer. To invite someone on another device, set up a hosted copy with sign-in and mail delivery first.

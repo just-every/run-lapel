@@ -31,8 +31,9 @@ function agentDoor(env: Bindings, ctx: ExecutionContext) {
     db, origin: env.AUTH_ORIGIN, trust, people, tools, capabilities: CORE_CAPABILITIES,
     instructions: [
       'Use lapel.submit only for final text already cleared for this audience and sharing choice. No contact details, private conversations, handles or record links.',
+      'Use owner unless the owner has cleared wider sharing. For one chosen reviewer use named with the reviewerGrant the owner gave you. If it is refused, ask the owner. Never switch to reviewers or another person instead.',
       'A Business approval lets a tool run. A separate human read in Lapel decides tone only.',
-      'Read lapel.status again before use. Check the exact revision, words, audience, expiry and current approval. A past decision or a replayed write is never proof of current eligibility.',
+      'Read lapel.status again before use. Check the exact revision, words, audience, sharing, reviewerGrant if named, expiry and current approval. A past decision or a replayed write is never proof of current eligibility.',
       'A return, edit or changed context needs a new revision with previousId. The source controls facts, permissions, privacy and any delivery. Report what happened with lapel.outcome.',
     ].join(' '),
     installer: {

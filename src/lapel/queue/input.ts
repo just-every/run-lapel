@@ -4,7 +4,7 @@ import { invalid, QueueError } from './errors'
 import type { Channel, DraftInput, Outcome, Reason, Review, Sharing, Verdict } from './types'
 
 const channels: readonly Channel[] = ['email', 'post', 'reply', 'dm']
-const sharings: readonly Sharing[] = ['owner', 'reviewers']
+const sharings: readonly Sharing[] = ['owner', 'reviewers', 'named']
 const outcomes: readonly Outcome[] = ['used', 'held', 'unknown']
 const reasons: readonly Reason[] = ['offensive', 'unprofessional']
 const states: readonly Review['state'][] = ['pending', 'approved', 'returned', 'superseded', 'withdrawn', 'expired']
@@ -41,7 +41,21 @@ export interface Draft {
   subject: string | null
   body: string
   sharing: Sharing
+  reviewerGrant: string | null
   expiresAt: number | null
+}
+
+const grantId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
+
+function readSharing(input: DraftInput): Pick<Draft, 'sharing' | 'reviewerGrant'> {
+  const sharing = oneOf(input.sharing, sharings, 'sharing')
+  const reviewerGrant = input.reviewerGrant ?? null
+  if (sharing !== 'named') {
+    if (reviewerGrant !== null) throw invalid('reviewerGrant is only for sharing with one named reviewer. Set sharing to named, or leave it out.')
+  } else if (typeof reviewerGrant !== 'string' || !grantId.test(reviewerGrant)) {
+    throw invalid('Sharing with one named reviewer needs reviewerGrant, their reference from the owner’s reviewer list.')
+  }
+  return { sharing, reviewerGrant }
 }
 
 export function readDraft(input: DraftInput): Draft {
@@ -59,7 +73,7 @@ export function readDraft(input: DraftInput): Draft {
     context: text(input.context, 'context', 2_000),
     subject: channel === 'email' ? text(input.subject, 'subject', 1_000) : optional(input.subject, 'subject', 1_000),
     body: text(input.body, 'body', 50_000),
-    sharing: oneOf(input.sharing, sharings, 'sharing'),
+    ...readSharing(input),
     expiresAt,
   }
 }

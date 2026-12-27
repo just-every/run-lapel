@@ -38,7 +38,7 @@ Keep the `.rer/deploy` folder private and safe. It records what was created and 
 
 With `MAIL_PROVIDER=none` the owner signs in with `rer signin`. An invitation then gives the owner a single-use link to pass on. That link lets a reviewer in once, but they cannot sign back in by email after their session ends. Set up mail before relying on reviewers.
 
-For a reviewer coming back to a copy without working mail, inviting an active account does not issue a new link. Use **Manage → Reviewers → Remove access** and invite them again. Wait until they accept before submitting new revisions of any drafts they still need. Removing access permanently closes their earlier assignments to them.
+For a reviewer coming back to a copy without working mail, inviting an active account does not issue a new link. Use **Manage → Reviewers → Remove access** and invite them again. Wait until they accept before submitting new revisions of any drafts they still need. An agent that names them needs their new reviewer reference. Removing access permanently closes their earlier assignments to them.
 
 Choose `resend` or `sendgrid` and supply `MAIL_FROM` and `MAIL_API_KEY`. With `cloudflare` also supply `MAIL_ACCOUNT_ID`. The `rer` option uses the connected Business relay and `MAIL_RELAY_URL`. Confirm that the service delivers both invitations and subsequent sign-in links to the reviewers you intend to use. A relay limited to the owner cannot provide ongoing sign-in for other people.
 
@@ -93,7 +93,7 @@ Choose a new file name each time. The archive contains every draft, note and dec
 
 | In the archive | Not in the archive |
 | --- | --- |
-| Drafts, revisions, sharing choices, decisions and outcomes | Reviewers' current access |
+| Drafts, revisions, sharing choices, decisions and outcomes | Reviewers' current access, including their current references |
 | People's names, addresses and roles | Sessions, sign-in links and open invitation links |
 | The record of agent activity | Grants issued with `rer agent-grant` |
 | | Private settings and keys, and the source with its name and colour |
@@ -113,7 +113,7 @@ Use the same owner address as before. Then check these before anyone relies on t
 1. **Approvals.** Drafts return in the state they had when the backup was made. One that was withdrawn or replaced later can read Approved again. Compare each approved draft with the tool that wrote it, and withdraw any that no longer stands.
 2. **Newer drafts.** Anything submitted after the backup is missing. Submit it again for a fresh review.
 3. **Reviewers.** Nobody except the owner can sign in. Invite each reviewer again under **Manage**, then **Reviewers**. An invitation from another page does not open the queue. Drafts shared before the restore stay closed to them, so submit a new revision if they need to read one.
-4. **Agents.** Open `/agents`, check the policy and issue new grants.
+4. **Agents.** Open `/agents`, check the policy and issue new grants. References to named reviewers from before the restore no longer work. After each person has joined again, [give the agent the new one](ONBOARDING.md#let-an-agent-name-a-reviewer).
 
 ## Hosted data
 
@@ -131,7 +131,11 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 ## Update
 
-Version 0.1.0 is the first release, so there is nothing to upgrade from. For a later one, read its entry in [Changes](CHANGELOG.md) and back up first. Merge its tag, then prepare the new version.
+Read [Changes](CHANGELOG.md) and back up first. Merge the new tag, then prepare the new version.
+
+From 0.1.0 to 0.1.1, migration 0050 adds the reference for a single reviewer. Existing drafts keep the audience originally selected. Keep the existing store and bindings. Wait for the update to finish before assigning a draft to one reviewer, and check the choice in History. An older agent should keep using owner-only review until it understands the new choice.
+
+A hosted copy cannot use `rer deploy --put-back` to return to 0.1.0 after this update. Migration 0050 changes the migration history. If something goes wrong, pause new submissions and apply a corrected release on the same store.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -160,7 +164,8 @@ Revoke the Cloudflare token and mail key afterwards.
 | What you see | What to do |
 | --- | --- |
 | A person has no access to the queue | Check that they are listed under **Reviewers**. A member account from another page is not enough. |
-| A reviewer sees no message you shared | They see only drafts submitted while they had access. Submit a new revision. |
+| A reviewer sees no message you shared | They see only drafts shared with them by name, or with all active reviewers, while they had access. Submit a new revision and choose them. |
+| An agent's draft for a named reviewer is refused | That person may have left, or joined again since. Check that they are active, then [give the agent their current reference](ONBOARDING.md#let-an-agent-name-a-reviewer). |
 | An agent call is refused | Use the table in [Route a message through Lapel](docs/routing.md#if-a-call-is-refused) |
 | Deploy names changed files | Commit them, then run the same command again |
 | The decision could not be confirmed | Select **Check again**. The message leaves the queue once a decision is recorded. |

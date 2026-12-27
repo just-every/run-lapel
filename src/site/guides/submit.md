@@ -10,10 +10,12 @@ Only submit material you’re allowed to share. Keep addresses, handles, links t
 
 ## Choose who can read it
 
-Keep the draft for the owner alone or share it with eligible reviewers who are already active. Sharing includes every active reviewer in that installation. A later invitation won’t expose earlier drafts. Choose Add for review when you’re ready. The review expires in 72 hours unless you choose a different deadline.
+Each draft and rewrite starts with the owner alone. You can share it with one active reviewer by name. You can also choose to share it with every active reviewer, if each of them may read it. The owner can always answer.
+
+A later invitation won’t expose earlier drafts. If the reviewer you want has left and rejoined, choose them again on a new revision. Choose Add for review when you’re ready. The review expires in 72 hours unless you choose a different deadline.
 
 ## Track a change
 
 Under Manage, open History to see the review status or withdraw a message that no longer needs a decision. Withdrawal can’t recall anything already sent.
 
-A rewrite or change of audience needs a fresh review. For messages you added here, choose Revise message in History. Otherwise, make the change in the tool that submitted the draft. Only rely on a decision for the exact words and situation the reader saw.
+A rewrite, or a change of audience or reader, needs a fresh review. For messages you added here, choose Revise message in History. Otherwise, make the change in the tool that submitted the draft. Only rely on a decision for the exact words and situation the reader saw.

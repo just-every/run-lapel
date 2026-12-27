@@ -12,8 +12,12 @@ Wait until a reviewer has joined before sharing a draft. An active account gets 
 
 ## Share carefully
 
-A reviewer can read eligible messages that arrive while they have access. They can approve the tone or ask for a rewrite. They can’t read your draft history, manage people or deliver messages. Membership in another business tool gives them no access here.
+Every message and rewrite starts with the owner alone. You can share one with a single reviewer by name, or choose to include everyone who’s active. If two people have the same name, check the email address. You can still answer any message yourself.
+
+A reviewer can read the exact words of messages shared with them while they have access. They can approve the tone or ask for a rewrite. They can’t read your draft history, manage people or deliver messages. They don’t need a password for the account that sends the message. Membership in another business tool gives them no access here.
 
 ## End access
 
 An owner can cancel a pending invitation or remove an active reviewer. To leave as a reviewer, open Account, choose Leave queue and confirm. If you come back later, your new invitation only gives you access to newly shared messages.
+
+A message shared with one person doesn’t move to someone else when they leave. The owner can answer it or submit a new revision for another reader. If a reviewer rejoins, choose them again on a new revision. An agent that shares with them needs their new reviewer reference from the owner.

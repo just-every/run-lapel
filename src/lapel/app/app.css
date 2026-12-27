@@ -39,7 +39,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app summary { color: var(--rer-link); cursor: pointer; font-weight: 550; padding: 12px 0; }
 .lapel-app .account summary { display: flex; gap: 9px; align-items: center; }
 .lapel-app summary::-webkit-details-marker { display: none; }
-.lapel-app :is(.account, .entry) > summary::after {
+.lapel-app :is(.account, .entry, .reference) > summary::after {
   content: "";
   width: 7px;
   height: 7px;
@@ -129,7 +129,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .pair { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; }
 .lapel-app label { display: block; min-width: 0; font-weight: 550; }
 .lapel-app :is(label span, .meta) { font-size: 15px; color: var(--rer-muted); font-weight: 400; }
-.lapel-app :is(input:not([type="checkbox"]), textarea, select) {
+.lapel-app :is(input:not([type="radio"]), textarea, select) {
   color: var(--rer-text);
   background-color: white;
   display: block;
@@ -143,9 +143,17 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
   margin-top: 6px;
   resize: vertical;
 }
-.lapel-app :is(input, textarea, select):focus { outline: none; border-color: var(--rer-focus); box-shadow: 0 0 0 1px var(--rer-focus); }
-.lapel-app .check { display: flex; gap: 10px; align-items: center; cursor: pointer; padding: 8px 0; }
-.lapel-app input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.lapel-app :is(input:not([type="radio"]), textarea, select):focus { outline: none; border-color: var(--rer-focus); box-shadow: 0 0 0 1px var(--rer-focus); }
+.lapel-app .readers { border: 0; margin: 0 0 6px; padding: 0; min-width: 0; }
+.lapel-app .readers label { display: flex; align-items: center; gap: 12px; padding: 9px 12px; cursor: pointer; border-radius: 6px; }
+.lapel-app .readers label:has(:checked) { background: var(--tint); }
+.lapel-app .readers input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.lapel-app .readers span { display: block; direction: ltr; }
+.lapel-app .entry .reference summary { display: inline-flex; align-items: center; gap: 9px; padding: 10px 0; font-size: 15px; }
+.lapel-app .entry .reference summary::after { position: static; }
+.lapel-app .reference code { display: block; font-size: 15px; margin-top: 8px; user-select: all; }
+.lapel-app .reference .feedback { padding-bottom: 2px; }
+.lapel-app .reference [role=status] { margin: 0; }
 .lapel-app .feedback { padding: 14px; background-color: var(--tint); }
 .lapel-app .feedback span { margin-top: 6px; display: block; }
 .lapel-app .toolbar { margin: 16px 0; }

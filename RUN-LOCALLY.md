@@ -54,7 +54,7 @@ Invite a person under **Manage**, then **Reviewers**. The page says that no emai
 pnpm exec rer dev --as reviewer@example.com
 ```
 
-Open it in a separate browser profile to keep your own session. This is a way to see what a reviewer sees. Someone on another device needs a [hosted copy](OPERATIONS.md#host-it).
+Open it in a separate browser profile to keep your own session. Once they are active, add a new message as the owner and share it with that person by name. Messages added earlier stay closed to them. This is a way to see what a reviewer sees. Someone on another device needs a [hosted copy](OPERATIONS.md#host-it).
 
 ## Where things are kept
 

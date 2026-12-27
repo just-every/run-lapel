@@ -1,7 +1,7 @@
 {
   "id": "lapel",
   "name": "Lapel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "maturity": "initial",
   "category": "marketing",
   "homepage": "https://github.com/just-every/run-lapel",
@@ -29,7 +29,7 @@
     },
     {
       "id": "reviewer-sharing",
-      "description": "Keep a draft with the owner or share it with invited adults.",
+      "description": "Keep a message private, choose one invited reviewer or share with all active reviewers.",
       "clauses": [
         "LAPEL-SHARE-001"
       ]

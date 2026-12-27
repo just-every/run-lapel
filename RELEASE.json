@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "publicReleaseNotes": "Lapel gives a business owner and invited reviewers one place to read the tone of prepared email and social drafts. An owner or an authorized Business agent submits a specific revision with its intended audience and context. A reviewer approves that wording or returns it for a rewrite if it is offensive or unprofessional. The company still decides whether and how to use its draft.",
+  "version": "0.1.1",
+  "publicReleaseNotes": "Give one invited reviewer a particular email or social draft. New messages and rewrites start with just the owner. Sharing with everyone active is still an explicit choice. Removing and inviting someone again never gives the new invitation access to their earlier drafts. Agents can use the owner's private reviewer reference without needing a directory of people.",
   "migrations": [
     "0001_owner.sql",
     "0002_outbox.sql",
@@ -28,8 +28,9 @@
     "0024_replay_aliases.sql",
     "0025_business_stop.sql",
     "0030_lapel_reviewers.sql",
-    "0040_lapel_queue.sql"
+    "0040_lapel_queue.sql",
+    "0050_lapel_named.sql"
   ],
   "breaking": false,
-  "agentUpdateInstructions": "Start with a fresh installation and apply the shipped migrations in order. Follow OPERATIONS.md to set up the owner and the Business grant. Submit only the final text and the audience or situation needed to judge its tone. Check the result for that exact revision before continuing through the source workflow. Submit a new revision whenever the text or context changes. Record the eventual outcome from the source when known."
+  "agentUpdateInstructions": "From 0.1.0, back up the installation and apply 0050_lapel_named.sql as described in OPERATIONS.md. Fresh installations need every migration in order. Existing owner and group requests still work. For a single reviewer choose named with the current reviewerGrant from the owner. If it is unavailable, stop and ask. Never widen access as a substitute. A new assignment needs a new revision. A tone decision alone cannot send or publish."
 }

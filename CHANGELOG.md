@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.1
+
+- Choose one invited adult to review a particular message. The owner can always read it and answer. Rewrites start private.
+- An owner can give an agent a reference to the chosen reviewer without sharing the list of names and addresses. If the person leaves and comes back, the new invitation has a different reference.
+- Migration 0050 keeps previous drafts and who could read them. See [Update](OPERATIONS.md#update) before upgrading.
+
 ## 0.1.0
 
 The first release of Lapel, a private queue for checking the tone of prepared email and social text.

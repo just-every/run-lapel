@@ -112,6 +112,8 @@ function Reviewer({ api, person, onRemoved }: { api: Api, person: Person, onRemo
       </div>
       {!confirm && <button className="text" onClick={() => setConfirm(true)}>{action}</button>}
     </div>
+    {!invited && !confirm && person.reviewerGrant &&
+      <AgentReference key={person.reviewerGrant} reference={person.reviewerGrant}/>}
     {confirm && <div className="stack">
       <p>{invited ? 'This invitation will stop working.' : 'They’ll lose access to this queue immediately.'}</p>
       <div className="buttons">
@@ -121,4 +123,27 @@ function Reviewer({ api, person, onRemoved }: { api: Api, person: Person, onRemo
     </div>}
     {error && <p role="alert">{error}</p>}
   </div>
+}
+
+function AgentReference({ reference }: { reference: string }) {
+  const [notice, setNotice] = useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(reference)
+      setNotice('Reference copied.')
+    } catch {
+      setNotice('Select the reference and copy it manually.')
+    }
+  }
+  return <details className="reference" onToggle={() => setNotice('')}>
+    <summary>Reference for your agent</summary>
+    <div className="feedback">
+      <p>Give your agent this private reference to choose this reviewer without their email. It expires when access ends.</p>
+      <code>{reference}</code>
+      <div className="buttons">
+        <button className="text" onClick={copy}>Copy reference</button>
+        <span className="meta" role="status">{notice}</span>
+      </div>
+    </div>
+  </details>
 }

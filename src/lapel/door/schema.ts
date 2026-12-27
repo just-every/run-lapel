@@ -24,8 +24,12 @@ const draft = {
   subject: text(1_000, 'Exact email subject. Required for email.'),
   body: text(50_000, 'Exact final plain text for a human tone check.'),
   sharing: {
-    ...oneOf('owner', 'reviewers'),
-    description: 'Choose owner for private review. Choose reviewers only if sharing with currently active invited reviewers is allowed.',
+    ...oneOf('owner', 'reviewers', 'named'),
+    description: 'Choose owner for private review. Choose named only if sharing with one chosen reviewer is allowed, and give their reviewerGrant. Choose reviewers only if sharing with currently active invited reviewers is allowed. The owner can always answer.',
+  },
+  reviewerGrant: {
+    type: 'string', pattern: '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+    description: 'The chosen reviewer’s private reference, which the owner copies from Lapel. Required when sharing is named. Omit otherwise. It is never a name or an email address.',
   },
   expiresAt: { ...time, description: 'UTC Unix milliseconds. Omit for 72 hours after arrival.' },
 }

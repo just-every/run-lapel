@@ -1,6 +1,10 @@
 import type { AuthAuditStatement, Operator, Session } from '../../modules/operator-auth/index.mjs'
 
-export interface Person { id: string; displayName: string; email: string; status: 'invited' | 'active' }
+export interface Person {
+ id: string; displayName: string; email: string; status: 'invited' | 'active'
+ /** Only while active: what a draft names to reach this person alone. It gives no access, and a new invitation changes it. */
+ reviewerGrant?: string
+}
 
 /** The account an email names now. Writes repeat the id, email and version, so a changed account is never granted. */
 export type Account = Pick<Operator, 'id' | 'email' | 'role' | 'status' | 'version'>
@@ -20,9 +24,10 @@ export async function holdsActiveGrant(db: D1Database, operatorId: string): Prom
 }
 
 export async function people(db: D1Database): Promise<Person[]> {
- return (await db.prepare(`SELECT o.id,o.display_name AS displayName,o.email,o.status
+ const { results } = await db.prepare(`SELECT o.id,o.display_name AS displayName,o.email,o.status,r.grant_id AS reviewerGrant
   FROM lapel_reviewers r JOIN oa_operators o ON o.id=r.operator_id
-  WHERE o.role='member' AND o.status IN ('invited','active') ORDER BY r.granted_at,o.id`).all<Person>()).results
+  WHERE o.role='member' AND o.status IN ('invited','active') ORDER BY r.granted_at,o.id`).all<Required<Person>>()
+ return results.map(({ reviewerGrant, ...person }) => person.status === 'active' ? { ...person, reviewerGrant } : person)
 }
 
 /** Joins the native invitation's own transaction, which has just asserted a pending member and a live link. */

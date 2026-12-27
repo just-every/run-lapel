@@ -6,7 +6,7 @@ This guide is for the owner, or an agent setting Lapel up for them. It goes from
 
 1. **Who owns the queue?** The owner can read every draft, invite reviewers and sponsor agents. Use the address the business has on record.
 2. **Which messages belong here?** Choose finished text that the business may store in its own Lapel. Facts, permissions and channel rules are settled before a draft arrives.
-3. **Will anyone else review?** The owner can start alone and invite people later.
+3. **Will anyone else review?** The owner can start alone and invite people later. Each draft stays with the owner unless they choose one reviewer by name or everyone who is active.
 4. **Where will it run?** One person can use a [local copy](RUN-LOCALLY.md). Reviewers on other devices need a [hosted copy](OPERATIONS.md#host-it) with working mail.
 
 ## Prepare the installation
@@ -38,7 +38,7 @@ Setup creates the session secret, installation key and setup token itself. A rep
 
 Sign in as the owner and use a message the business is allowed to store.
 
-1. Add it under **Manage**, then **Add message**, with sharing off.
+1. Add it under **Manage**, then **Add message**, and keep it to yourself.
 2. Read it and choose **Return**. Add a note and give a reason.
 3. Open **History**, choose **Revise message** and submit new words.
 4. Approve the revision. **History** should show the first version as Replaced and the second as Approved.
@@ -61,19 +61,47 @@ Then open **Manage**, choose **Reviewers**, enter the name and address and selec
 | The email failed and a link is shown | Give that single-use link privately to that person alone, or cancel the invitation. The page shows it once. |
 | This installation didn't send an email | This is a local copy. Use `rer dev --as` to [open it as that person](RUN-LOCALLY.md#review-as-someone-else). |
 
-An invitation lasts seven days. After joining, a reviewer sees only drafts submitted with **Share with active reviewers** on while they have access. That choice covers every active reviewer, so leave it off if any of them should not see the draft.
+An invitation lasts seven days. An invitation alone shares no drafts.
 
-Tell each reviewer what is asked of them. They give an opinion on whether the words would sound offensive or unprofessional to the audience described. They can leave a draft for someone else. They are not responsible for facts, rules or the decision to send.
+### Choose who reads each draft
 
-If a reviewer cannot sign back in, check whether sign-in mail reaches their address. On a hosted copy without mail, **Remove access** and invite them again to get a fresh single-use link. After they join, submit new revisions of any drafts they still need to read. Old assignments stay closed to them.
+Every draft and every rewrite starts with the owner alone. The owner can widen it when submitting, once the person has joined.
+
+| Choice | Who can read it |
+| --- | --- |
+| Just me | The owner |
+| Me and one reviewer | The owner and that one person |
+| Me and all active reviewers | The owner and everyone who is active when the draft arrives |
+
+Name one person when the draft suits them or when others should not see it. Check the email address if two reviewers have the same name. Share with everyone only if each of them may read that draft. The owner can answer in every case, and the first decision settles it.
+
+The choice belongs to one revision. To change it, submit a new revision.
+
+### Tell reviewers what to expect
+
+Tell each reviewer what is asked of them. They see the exact message and its situation, and give an opinion on whether the words would sound offensive or unprofessional to the audience described. They can leave a draft for the owner or another reader. They are not responsible for facts, rules or the decision to send. They never need a password or access to the account that sends the message.
+
+If a reviewer cannot sign back in, check whether sign-in mail reaches their address. On a hosted copy without mail, **Remove access** and invite them again to get a fresh single-use link. After they join, submit new revisions of any drafts they still need to read and choose them again. Old assignments stay closed to them. If an agent names this person, [give it their new reference](#let-an-agent-name-a-reviewer).
 
 ## When someone leaves
 
 The owner chooses **Remove access** beside the person. A reviewer can choose **Account**, then **Leave queue**. Access ends at their next request. Their past decisions stay in the history. If they are invited again, drafts from their earlier access stay closed to them.
 
+A draft shared with that person alone does not pass to anyone else. The owner can still answer it, or submit a new revision for another reviewer. Tell any agent that names this person to stop.
+
 ## Bring in an agent
 
 Give the agent its own access as described in [Operations](OPERATIONS.md#connect-an-agent), then follow [Route a message through Lapel](docs/routing.md). Start with `sharing` set to `owner` until the owner has decided what may be shared.
+
+### Let an agent name a reviewer
+
+The owner decides whether an agent may share with one reviewer, which person and for which messages. That decision can stand for later drafts of the same kind until the owner changes it. Accepting an invitation does not by itself let an agent share with that person.
+
+1. Check that the person is active and may read those messages.
+2. In **Manage → Reviewers**, find the right name and address. Open **Reference for your agent** and choose **Copy reference**. Do not give the agent their name, email address or invitation link.
+3. Tell the agent the reference and which messages it covers. It submits those with `sharing` set to `named`. Everything else stays with `owner`.
+
+The reference only says who a draft is for. It does not sign anyone in or give access. It stops working when that person's access ends, and they get a new one if they join again. Lapel then refuses the draft and does not pick another reader, so give the agent the new reference or a different decision.
 
 ## Before relying on it
 

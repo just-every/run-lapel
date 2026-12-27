@@ -24,8 +24,7 @@ async function workspace(t) {
   return {
     ...site, owner,
     people: async () => (await ok(await owner.get('/api/reviewers'))).people,
-    async invite(displayName) {
-      const email = displayName.toLowerCase() + '@example.invalid'
+    async invite(displayName, email = displayName.toLowerCase() + '@example.invalid') {
       const { delivery, inviteUrl } = await ok(await owner.post('/api/reviewers', { email, displayName }))
       assert.equal(delivery, 'share')
       return inviteUrl
@@ -147,4 +146,86 @@ test('Readers see only drafts shared while they are active, and leaving or remov
   await ok(await decide(owner, early, approve))
   await ok(await decide(returning, fresh, approve))
   assert.deepEqual(ids(await queue(owner)), [later])
+})
+
+test('A named review follows one current invitation and never widens on retry or reinvitation', async t => {
+  const { owner, people, invite, accept, settings, policy, businessToken, grant, call } = await workspace(t)
+  await settings()
+  await policy()
+  const writer = await businessToken('reviews:write')
+  const follower = (await grant('reviews:read')).token
+  const status = id => call(follower, 'status', { id })
+  const submit = (draft, key) => call(writer, 'submit', { ...draft, idempotency_key: key })
+  const draft = {
+    source: 'studio-calendar', sourceId: 'open-house', revision: '1', channel: 'post',
+    venue: 'Studio calendar', context: 'Neighbours planning to visit',
+    body: 'The studio is open this Saturday. Come say hello!', sharing: 'named',
+  }
+  const selected = await accept(await invite('Avery', 'avery.studio@example.invalid'))
+  const otherInvitation = await invite('Avery', 'avery.calendar@example.invalid')
+  const getPerson = async email => (await people()).find(person => person.email === email)
+  const person = await getPerson('avery.studio@example.invalid')
+  const otherPerson = () => getPerson('avery.calendar@example.invalid')
+  assert.ok(person.reviewerGrant)
+  assert.equal((await otherPerson()).reviewerGrant, undefined)
+  const other = await accept(otherInvitation)
+  const otherGrant = (await otherPerson()).reviewerGrant
+  assert.ok(otherGrant)
+  assert.notEqual(otherGrant, person.reviewerGrant)
+
+  assert.equal((await submit(draft, 'missing-recipient')).code, 'invalid_arguments')
+  const request = { ...draft, reviewerGrant: person.reviewerGrant }
+  for (const sharing of ['owner', 'reviewers']) {
+    assert.equal((await submit({ ...request, sharing }, sharing)).code, 'invalid_arguments')
+  }
+  const receipt = await submit(request, 'named')
+  assert.equal(receipt.state, 'pending', receipt.message)
+  assert.equal(receipt.reviewerGrant, undefined)
+  const { id } = receipt
+  const [card] = await queue(selected)
+  assert.equal(card.id, id)
+  assert.equal(card.body, draft.body)
+  assert.equal(card.reviewerGrant, undefined)
+  assert.deepEqual(ids(await queue(owner)), [id])
+  assert.deepEqual(await queue(other), [])
+  await refused(await decide(other, id, approve), 404)
+  await refused(await other.get('/api/reviews/' + id), 403)
+  await refused(await selected.get('/api/reviewers'), 403)
+  assert.equal((await call(follower, 'list', {})).reviews[0].reviewerGrant, undefined)
+  assert.equal((await status(id)).sharing, 'named')
+  assert.equal((await status(id)).reviewerGrant, person.reviewerGrant)
+
+  const retarget = { ...request, reviewerGrant: otherGrant }
+  assert.equal((await submit(retarget, 'named')).code, 'idempotency_conflict')
+  assert.equal((await submit(retarget, 'same-revision-new-recipient')).code, 'review_conflict')
+  await ok(await owner.delete('/api/reviewers/' + person.id))
+  await refused(await decide(selected, id, approve), 401)
+  const returning = await accept(await invite('Avery', person.email))
+  const newGrant = (await getPerson(person.email)).reviewerGrant
+  assert.ok(newGrant)
+  assert.notEqual(newGrant, person.reviewerGrant)
+
+  assert.equal((await submit(request, 'named')).id, id)
+  assert.equal((await submit(request, 'lost-receipt')).id, id)
+  assert.equal((await submit({
+    ...request, revision: '2', previousId: id, body: 'Drop in on Saturday afternoon.',
+  }, 'inactive-recipient-for-new-revision')).code, 'invalid_arguments')
+  for (const reviewer of [returning, other]) {
+    assert.deepEqual(await queue(reviewer), [])
+    await refused(await decide(reviewer, id, approve), 404)
+  }
+  assert.equal((await status(id)).state, 'pending')
+  await ok(await decide(owner, id, approve))
+  const approved = await status(id)
+  assert.equal(approved.state, 'approved')
+  assert.equal(approved.reviewerGrant, person.reviewerGrant)
+  assert.equal(approved.decision.by, undefined)
+
+  const { review: manual } = await ok(await owner.post('/api/reviews', {
+    ...draft, source: 'lapel', reviewerGrant: newGrant,
+  }))
+  assert.deepEqual(ids(await queue(returning)), [manual.id])
+  assert.deepEqual(await queue(other), [])
+  await ok(await decide(returning, manual.id, approve))
+  assert.equal((await ok(await owner.get('/api/reviews/' + manual.id))).review.decision.by, person.displayName)
 })

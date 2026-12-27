@@ -11,10 +11,43 @@ Work through these before every submission. The text is stored in the business's
 1. **Is the text finished and cleared?** Check the facts, the offer, the privacy and the channel's rules first. A polite message can still be one the business must not send.
 2. **Does it reveal a person or a private conversation?** Keep contact details, handles, private messages and links to customer records out of the text and the audience note. If the message cannot make sense without them, do not submit it. Taking them out for the read would mean the reader approved different words.
 3. **Does the channel allow another viewer?** Look at its current rules, the company's policy and anything promised to the recipient. A public post usually reveals less than a reply or a direct message, but check each one. If the author has to write or approve the message personally, a Lapel read does not replace that.
-4. **May invited reviewers see it?** Use `reviewers` only when the first three questions are settled and the business has checked that each active reviewer is an adult who may do this work and read this draft. The rules differ between countries and also cover pay and terms. Being a relative, a friend or an employee does not settle any of it. Lapel does not check, and this guide is not legal advice.
+4. **May an invited reviewer see it?** Share it only when the first three questions are settled, the owner has agreed to share this kind of message, and the business has checked that each person who would see it is an adult who may do this work and read this draft. The rules differ between countries and also cover pay and terms. Being a relative, a friend or an employee does not settle any of it. Lapel does not check, and this guide is not legal advice.
 5. **Is anything still unclear about sharing?** Use `owner` when the text may be in Lapel but wider sharing is not cleared. If it is not clear that the text may be in Lapel at all, leave it in the original tool and ask the owner.
 
-`reviewers` covers the people who are active reviewers when the draft arrives. Someone who joins later will not see it. To change who may read a draft, submit a new revision.
+## Choose who reads it
+
+| `sharing` | Who can read it | Use it when |
+| --- | --- | --- |
+| `owner` | The owner | Nothing wider has been decided. This is the choice to start from. |
+| `named` | The owner and one active reviewer | The owner chose that person for this kind of message and gave you their reference |
+| `reviewers` | The owner and everyone active when the draft arrives | The owner chose to share this kind of message with all of them |
+
+The owner can always answer. Someone who joins later will not see an earlier draft. The choice belongs to one revision and a rewrite does not inherit it, so state it each time. To change who may read a draft, submit a new revision.
+
+### Share with one named reviewer
+
+The owner decides who may be named and for which messages. That decision can cover later drafts of the same kind until the owner changes it. An invitation, or having reviewed something before, is not that decision.
+
+The owner gives you a reviewer reference from their list in Lapel. Send it as `reviewerGrant` along with `named`.
+
+```json
+{
+  "sharing": "named",
+  "reviewerGrant": "00000000-0000-4000-8000-000000000001"
+}
+```
+
+These two fields go with the others in [the example below](#1-submit-the-exact-words). The reference shown is made up. A real one says who the draft is for and gives no access, but keep it private. Do not ask for or send the person's name or email address. Leave `reviewerGrant` out with `owner` and `reviewers`, because Lapel refuses it there.
+
+If `tools/list` does not show `named` as a choice for `sharing`, this installation does not support it. Tell the owner, and do not use `reviewers` in its place.
+
+### When the named reviewer is not active
+
+The reference stops working when that person leaves or is removed. If they join again they get a new one. A new draft with the old reference is refused with `invalid_arguments`, and the message says that the named reviewer is not active. Nothing is stored, and an earlier revision stays as it was.
+
+Tell the owner and wait for a current reference or another decision. Do not switch to `reviewers`, to another person or to `owner` without asking. Use a new `idempotency_key` when you submit with a different choice.
+
+A draft that was already shared under the old reference stays closed to that person after they rejoin. The owner can still answer it. For the reviewer to read it, submit a new revision with the current reference and the latest review as `previousId`.
 
 ### When no reviewer is active
 
@@ -106,7 +139,7 @@ Rewrite the text in the original tool and give it a new revision. Name the lates
 }
 ```
 
-The first review becomes `superseded` and the new one waits for its own read. Do the same after any edit, even a small one, and whenever the audience, subject or sharing choice changes.
+The first review becomes `superseded` and the new one waits for its own read. Do the same after any edit, even a small one, and whenever the audience, subject, sharing choice or named reviewer changes.
 
 ### 5. Check again just before use
 
@@ -114,6 +147,7 @@ Call `lapel.status` with the new ID as the last step before the text is used. Go
 
 - The state is `approved`.
 - The revision, subject, body, channel and audience match what is about to go out.
+- `sharing` is what the owner decided for this message. With `named`, `reviewerGrant` is the reference you submitted.
 - `expiresAt` is still in the future.
 - The channel's own permission to send is in place.
 
@@ -160,7 +194,7 @@ Use `lapel.withdraw` when a message is no longer wanted. It takes the draft out 
 | --- | --- |
 | `review_conflict` | Read the message and check the current review. The revision may have been used for other words, or `previousId` may not be the latest review. |
 | `review_not_found` | Check the ID kept in the original tool, or find it with `lapel.list` |
-| `invalid_arguments` | Correct the field the message names. If it says that no reviewer is active, see [When no reviewer is active](#when-no-reviewer-is-active). |
+| `invalid_arguments` | Correct the field the message names. If it says that no reviewer is active, see [When no reviewer is active](#when-no-reviewer-is-active). If it says that the named reviewer is not active, see [When the named reviewer is not active](#when-the-named-reviewer-is-not-active). |
 | `insufficient_scope` | Ask the owner for the missing permission |
 | `forbidden` | Stop and tell the owner. The agent may not have an active owner as its sponsor. |
 | `agents_paused` | Stop until a person resumes agents |

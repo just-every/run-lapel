@@ -34,17 +34,38 @@ async function fromQueue<T>(operation: Promise<T>): Promise<T> {
   }
 }
 
+/** Refuse a mismatched choice before anyone is asked to approve it. The queue
+ * checks that the reference is current, in the transaction that stores the draft. */
+function checkSharing({ sharing, reviewerGrant }: Record<string, unknown>) {
+  if (sharing === 'named' && reviewerGrant === undefined) {
+    throw new ToolRefusal('invalid_arguments', 'Give the reviewerGrant of the one reviewer the owner chose. Nothing was shared.', { field: 'reviewerGrant' })
+  }
+  if (sharing !== 'named' && reviewerGrant !== undefined) {
+    throw new ToolRefusal('invalid_arguments', 'reviewerGrant is only for named sharing. Nothing was shared.', { field: 'reviewerGrant' })
+  }
+}
+
+function audience({ sharing, reviewerGrant }: Record<string, unknown>): string {
+  switch (sharing) {
+    case 'owner': return 'Owner only'
+    case 'named': return 'Owner and one named reviewer • ' + reviewerGrant
+    case 'reviewers': return 'Owner and currently active invited reviewers'
+    default: throw new ToolRefusal('invalid_arguments', 'Unknown sharing choice.', { field: 'sharing' })
+  }
+}
+
 const receipt = ({ id, state, expiresAt }: Review) => ({ result: { id, state, expiresAt } })
 
 export const tools = [
   defineTool({
     ...write, ...sensitive, name: 'lapel.submit', title: 'Ask for a human tone review',
-    description: 'Queue permitted final text for one human read. Keep the same source, sourceId and revision for an exact retry. A rewrite or changed context needs a new revision and previousId. Nothing is sent.',
+    description: 'Queue permitted final text for one human read. Keep the same source, sourceId and revision for an exact retry. A rewrite, changed context or changed sharing choice needs a new revision and previousId. Nothing is sent.',
     inputSchema: schema.submission,
     classify(args, ctx) {
       if (String(args.source).trim().toLowerCase() === 'lapel') {
         throw new ToolRefusal('invalid_arguments', 'Lapel is reserved for drafts the owner creates here. Use the name of the originating tool.', { field: 'source' })
       }
+      checkSharing(args)
       return sensitive.classify(args, ctx)
     },
     summary(args) {
@@ -54,7 +75,7 @@ export const tools = [
         items: [
           'Channel ' + args.channel, 'Audience and situation • ' + args.context,
           ...(args.subject ? ['Subject • ' + args.subject] : []),
-          args.sharing === 'owner' ? 'Owner only' : 'Owner and currently active invited reviewers',
+          audience(args),
           'Revision ' + args.revision, ...(args.previousId ? ['Replaces ' + args.previousId] : []),
           args.expiresAt ? 'Expires at Unix millisecond ' + args.expiresAt : 'Expires in 72 hours',
         ],
@@ -66,7 +87,7 @@ export const tools = [
   }),
   defineTool({
     ...read, ...sensitive, name: 'lapel.status', title: 'Check the current review',
-    description: 'Read the exact draft, audience, current state, expiry, decision and reported outcome. A retained decision on a superseded, withdrawn or expired draft cannot clear it for use. Approval covers tone alone.',
+    description: 'Read the exact draft, audience, sharing choice, current state, expiry, decision and reported outcome. A retained decision on a superseded, withdrawn or expired draft cannot clear it for use. Approval covers tone alone.',
     inputSchema: schema.byId, outputSchema: schema.detail, untrusted: true,
     async run(args, ctx) {
       const { decision, ...review } = await fromQueue(status(ctx.db, actor(ctx), String(args.id)))

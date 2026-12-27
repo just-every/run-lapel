@@ -1,7 +1,8 @@
 // The queue's public types. Times are epoch milliseconds, ids are opaque.
 
 export type Channel = 'email' | 'post' | 'reply' | 'dm'
-export type Sharing = 'owner' | 'reviewers'
+/** Who may read a draft besides the owner: nobody, everyone active when it arrives, or one named reviewer. */
+export type Sharing = 'owner' | 'reviewers' | 'named'
 export type Outcome = 'used' | 'held' | 'unknown'
 export type Reason = 'offensive' | 'unprofessional'
 
@@ -20,6 +21,8 @@ export interface DraftInput {
   subject?: string
   body: string
   sharing: Sharing
+  /** The one active reviewer's grant from the owner's list. Required for `named`, refused otherwise. */
+  reviewerGrant?: string
   /** Defaults to 72 hours after arrival. */
   expiresAt?: number
 }
@@ -42,6 +45,8 @@ export interface Review extends Card {
   revision: string
   previousId?: string
   sharing: Sharing
+  /** Only with `named`: the grant it was shared with, kept after that grant ends. */
+  reviewerGrant?: string
   /** Only `approved` may still be used. A decision stays on record in every later state. */
   state: 'pending' | 'approved' | 'returned' | 'superseded' | 'withdrawn' | 'expired'
   /** `by` is a display name; the agent door leaves it out. */

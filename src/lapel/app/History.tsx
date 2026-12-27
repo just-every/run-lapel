@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Review } from '../queue/types'
+import type { Person } from '../people'
 import { dateTime, failure, useRead, type Api } from './api'
 import { mayRevise } from './Add'
+import { SharedWith, useReviewers } from './Sharing'
 import { channelNames, Message } from './Message'
 
 const labels: Record<Review['state'], string> = {
@@ -61,6 +63,7 @@ export function History({ api, returned }: { api: Api, returned: boolean }) {
 function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () => void, older: (id: string) => void }) {
   const { value, error, refresh } = useRead<{ reviews: Review[] }>(api, path)
   const reviews = value?.reviews
+  const { active, refresh: refreshPeople } = useReviewers(api, !!reviews?.some(review => review.sharing === 'named'))
   return <section className="paper inset stack">
     {error ? <p role="alert">{error}</p> : !reviews ? <p role="status">Opening history…</p> :
       !reviews.length ? <p>No messages here.</p> :
@@ -70,17 +73,19 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
           <span className="meta">{channelNames[review.channel]} · {dateTime(review.createdAt)}</span>
           <span className="preview">{review.subject || review.body}</span>
         </summary>
-        <RecordView api={api} review={review} refresh={refresh}/>
+        <RecordView api={api} review={review} refresh={refresh} active={active}/>
       </details>)}
     <div className="buttons">
       {newer && <button onClick={newer}>Newer</button>}
       {reviews?.length === 20 && <button onClick={() => older(reviews[reviews.length - 1].id)}>Older</button>}
-      <button className="text" onClick={refresh}>Refresh</button>
+      <button className="text" onClick={() => { refresh(); refreshPeople() }}>Refresh</button>
     </div>
   </section>
 }
 
-function RecordView({ api, review, refresh }: { api: Api, review: Review, refresh: () => void }) {
+function RecordView({ api, review, refresh, active }: {
+  api: Api, review: Review, refresh: () => void, active?: Person[]
+}) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -101,8 +106,8 @@ function RecordView({ api, review, refresh }: { api: Api, review: Review, refres
   return <div className="stack record">
     <Message card={review}/>
     <p className="meta">
-      {review.sharing === 'owner' ? 'Owner only' : 'Shared with reviewers active at submission'}
-      {' · '}{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
+      <SharedWith review={review} active={active}/>
+      <br/>{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
     </p>
     {decision && <p className="feedback">
       {decision.by} {decision.choice === 'return' ? 'returned it as ' + decision.reason : 'approved the tone'} · {dateTime(decision.at)}
