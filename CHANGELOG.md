@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.2
+
+- Owners can read feedback while another message is waiting. The note stays separate from the open review.
+- Connected drafts show their source item and revision next to the feedback. Two emails with the same subject can be told apart.
+- No database changes from 0.1.1.
+
 ## 0.1.1
 
 - Choose one invited adult to review a particular message. The owner can always read it and answer. Rewrites start private.

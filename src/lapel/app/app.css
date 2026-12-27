@@ -39,7 +39,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app summary { color: var(--rer-link); cursor: pointer; font-weight: 550; padding: 12px 0; }
 .lapel-app .account summary { display: flex; gap: 9px; align-items: center; }
 .lapel-app summary::-webkit-details-marker { display: none; }
-.lapel-app :is(.account, .entry, .reference) > summary::after {
+.lapel-app :is(.account, .entry, .reference, .returned) > summary::after {
   content: "";
   width: 7px;
   height: 7px;
@@ -162,14 +162,18 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .toolbar select { width: auto; margin: 0; }
 .lapel-app select:not([multiple]) { padding-inline-end: 42px; }
 .lapel-app .returned { margin-top: 22px; }
-.lapel-app .returned .preview { margin-top: 6px; }
+.lapel-app details.returned { margin-top: 12px; background: white; border-inline-start: 3px solid var(--accent); }
+.lapel-app .returned > summary { padding-inline: var(--gutter); flex-wrap: nowrap; }
+.lapel-app .returned .inset { padding-top: 0; }
+.lapel-app .returned h2 + .preview { margin-top: 6px; }
 .lapel-app .returned .feedback { white-space: pre-wrap; }
+.lapel-app .returned .buttons a:not(.primary) { display: inline-flex; align-items: center; min-height: 44px; }
 .lapel-app .record .buttons, .lapel-app .returned .buttons { gap: 16px; }
 .lapel-app .entry { border-top: 1px solid var(--line); padding-top: 12px; }
 .lapel-app .entry:first-child { border: none; padding-top: 0; }
 .lapel-app .entry summary { display: block; list-style: none; position: relative; padding: 4px 27px 4px 0; }
 .lapel-app .entry summary::after { position: absolute; right: 3px; top: 15px; }
-.lapel-app .entry .origin { display: block; white-space: pre-wrap; }
+.lapel-app .origin { display: block; white-space: pre-wrap; }
 .lapel-app .entry strong { font-size: 18px; color: var(--rer-text); }
 .lapel-app .state { font-size: 15px; }
 .lapel-app .preview { display: block; color: var(--rer-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

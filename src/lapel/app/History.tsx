@@ -16,22 +16,34 @@ function Revise({ review }: { review: Review }) {
   return <a className="primary" href={'/app?view=add&previous=' + encodeURIComponent(review.id)}>Revise message</a>
 }
 
-export function ReturnedWork({ api }: { api: Api }) {
-  const { value, error } = useRead<{ reviews: Review[] }>(api, '/api/reviews?state=returned&limit=1')
-  const review = value?.reviews[0]
+function Origin({ review }: { review: Review }) {
+  if (review.source === 'lapel') return null
+  return <span className="meta origin">
+    Source <bdi>{review.source}</bdi> · Item ID <bdi>{review.sourceId}</bdi> · Revision <bdi>{review.revision}</bdi>
+  </span>
+}
+
+export function ReturnedWork({ review, error, compact }: { review?: Review, error: string, compact: boolean }) {
   const all = <a href="/app?view=history&state=returned">View returned messages</a>
   if (error) return <p className="aside">Couldn’t check for returns. {all}</p>
   if (!review) return null
-  return <section className="returned paper inset stack">
+  // A visual ellipsis alone would leave the entire post in the live region.
+  const preview = Array.from(review.subject || review.body)
+  const feedback = <>
     <div>
-      <h2>Returned for revision</h2>
-      <p className="preview">{review.subject || review.body}</p>
-      <p className="meta">{review.venue} · {review.decision?.reason} wording</p>
+      {!compact && <h2>Returned for revision</h2>}
+      <p className="preview" dir="auto">{preview.slice(0, 120).join('')}{preview.length > 120 && '…'}</p>
+      <p className="meta"><bdi>{review.venue}</bdi> · {review.decision?.reason} wording</p>
+      <Origin review={review}/>
     </div>
     {review.decision?.note && <p className="feedback" dir="auto">{review.decision.note}</p>}
-    {review.source !== 'lapel' && <p>Revise the message in {review.source} and request a fresh review there.</p>}
+    {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
     <div className="buttons"><Revise review={review}/>{all}</div>
-  </section>
+  </>
+  return compact ? <details key={review.id} className="returned">
+    <summary className="row">Feedback on a returned message</summary>
+    <div className="inset stack">{feedback}</div>
+  </details> : <section className="returned paper inset stack">{feedback}</section>
 }
 
 export function History({ api, returned }: { api: Api, returned: boolean }) {
@@ -71,9 +83,7 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
         <summary>
           <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
           <span className="meta">{channelNames[review.channel]} · {dateTime(review.createdAt)}</span>
-          {review.source !== 'lapel' && <span className="meta origin">
-            Source <bdi>{review.source}</bdi> · Item ID <bdi>{review.sourceId}</bdi> · Revision <bdi>{review.revision}</bdi>
-          </span>}
+          <Origin review={review}/>
           <span className="preview">{review.subject || review.body}</span>
         </summary>
         <RecordView api={api} review={review} refresh={refresh} active={active}/>

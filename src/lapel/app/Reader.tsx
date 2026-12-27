@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Card, Reason, Verdict } from '../queue/types'
-import { failure, RequestError, type Api, type Queue } from './api'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import type { Card, Reason, Review, Verdict } from '../queue/types'
+import { failure, RequestError, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
 import { ReturnedWork } from './History'
 
@@ -20,6 +20,8 @@ export function Reader({ api, initial, owner }: Props) {
   const [uncertain, setUncertain] = useState(false)
   const [settled, setSettled] = useState('')
   const start = useRef<HTMLHeadingElement>(null)
+  const returns = useRead<{ reviews: Review[] }>(api, owner ? '/api/reviews?state=returned&limit=1' : null)
+  const recheckReturns = useEffectEvent(returns.refresh)
 
   function toTop() {
     start.current?.focus({ preventScroll: true })
@@ -40,11 +42,14 @@ export function Reader({ api, initial, owner }: Props) {
   // A skipped item can precede the open one. Never swap out a still-waiting
   // message or an unfinished return note when the owner refocuses the window.
   useEffect(() => {
-    if (!owner || !card || settled || busy || uncertain) return
-    const id = card.id
+    if (!owner || busy || uncertain) return
+    const id = card?.id
     let active = true, checking = false
     async function recheck() {
       if (checking || document.visibilityState !== 'visible') return
+      // A different message may have come back, even with no card open.
+      recheckReturns()
+      if (!id || settled) return
       checking = true
       try {
         const { cards } = await api<Queue>(queuePath(lastSkipped))
@@ -68,6 +73,7 @@ export function Reader({ api, initial, owner }: Props) {
     setReceipt(confirmation)
     setBusy(true)
     setError('')
+    if (owner) returns.refresh()
     try {
       const { cards } = await api<Queue>(queuePath(after))
       // A receipt belongs to the completed action, never the next message.
@@ -99,6 +105,7 @@ export function Reader({ api, initial, owner }: Props) {
       setBusy(false)
       if (err instanceof RequestError && (err.status === 404 || err.status === 409)) {
         setSettled(err.message)
+        if (owner) returns.refresh()
         toTop()
       } else if (err instanceof RequestError && err.status < 500) {
         setError(err.message)
@@ -113,11 +120,17 @@ export function Reader({ api, initial, owner }: Props) {
     await refresh({ confirmation: verdict.choice === 'approve' ? 'Tone approved.' : 'Returned for rewording.' })
   }
 
+  const reading = !!card && !settled
+  // Close the disclosure when advancing, even when the same return is still waiting.
+  const returnedWork = owner && <div aria-live="polite">
+    <ReturnedWork key={card?.id} review={returns.value?.reviews[0]} error={returns.error} compact={reading}/>
+  </div>
   return <>
     <h1 tabIndex={-1} ref={start}>Check the tone</h1>
-    {card && !settled && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
+    {reading && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
+    {reading && returnedWork}
     <div role="status" className="receipt">{receipt}</div>
-    {card && !settled ? <ReviewCard key={card.id} card={card} disabled={busy || uncertain}
+    {reading ? <ReviewCard key={card.id} card={card} disabled={busy || uncertain}
       advanced={advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
       {error && <p role="alert">{error}</p>}
       {uncertain && <div className="stack">
@@ -135,7 +148,7 @@ export function Reader({ api, initial, owner }: Props) {
         {owner && !error && !settled && !showSkipped && <a href="/app?view=add">Add message</a>}
       </div>}
     </section>}
-    {owner && (!card || settled) && !busy && !error && <ReturnedWork api={api}/>}
+    {!reading && !busy && !error && returnedWork}
   </>
 }
 

@@ -21,7 +21,13 @@ You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js 
 3. Keep the message to yourself, which is how each one starts, and select **Add for review**.
 4. Select **Back to reviews**. Choose **Approve tone**, or **Return** with an optional note.
 
-**History** shows each revision and its decision. You can withdraw a message there. A message you added can also be revised, which starts a fresh review.
+## Find a returned message
+
+As the owner, open **Feedback on a returned message** above the next draft. You can read the note without leaving the review you’re writing. If the queue is empty, the note is already visible.
+
+Choose **View returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review.
+
+**History** shows each revision and its decision. You can withdraw a message there.
 
 ## What an approval means
 

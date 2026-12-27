@@ -133,7 +133,9 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 Read [Changes](CHANGELOG.md) and back up first. Merge the new tag, then prepare the new version.
 
-From 0.1.0 to 0.1.1, migration 0050 adds the reference for a single reviewer. Existing drafts keep the audience originally selected. Keep the existing store and bindings. Wait for the update to finish before assigning a draft to one reviewer, and check the choice in History. An older agent should keep using owner-only review until it understands the new choice.
+From 0.1.1 to 0.1.2, keep the existing store and settings. There are no new migrations. To check the update, return a fictional message while a second one is waiting. Check that the owner can open its feedback above the second message and find it in History.
+
+When updating from 0.1.0, migration 0050 adds the reference for a single reviewer. Existing drafts keep the audience originally selected. Keep the existing store and bindings. Wait for the update to finish before assigning a draft to one reviewer, and check the choice in History. An older agent should keep using owner-only review until it understands the new choice.
 
 A hosted copy cannot use `rer deploy --put-back` to return to 0.1.0 after this update. Migration 0050 changes the migration history. If something goes wrong, pause new submissions and apply a corrected release on the same store.
 

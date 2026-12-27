@@ -1,15 +1,10 @@
 {
-  "version": "0.1.1",
-  "previousVersion": "0.1.0",
-  "publicReleaseNotes": "Give one invited person a particular email or post to review. Each rewrite starts private. History now identifies the original item and revision for connected drafts. Readers can skip an entire page and keep going. Before updating from 0.1.0, back up the installation and follow the update steps in OPERATIONS.md for 0050_lapel_named.sql.",
-  "migrations": [
-    {
-      "id": "0050_lapel_named.sql",
-      "buyerSteps": "Back up the local installation before updating and follow the steps in OPERATIONS.md. Apply 0050_lapel_named.sql once after the existing migrations, before assigning a message to a single reviewer. It adds the optional reviewer reference and keeps existing drafts and sharing choices."
-    }
-  ],
+  "version": "0.1.2",
+  "previousVersion": "0.1.1",
+  "publicReleaseNotes": "Owners can open feedback on a returned message while other messages are waiting. For a connected draft, the feedback shows the original item and revision so you can edit the right one. Reviewers still see one message at a time.",
+  "migrations": [],
   "breaking": false,
-  "agentUpdateInstructions": "From 0.1.0, back up the installation and apply 0050_lapel_named.sql as described in OPERATIONS.md. Fresh installations need every migration in order. Existing owner and group requests still work. For a single reviewer choose named with the current reviewerGrant from the owner. If it is unavailable, stop and ask. Never widen access as a substitute. A new assignment needs a new revision. A tone decision alone cannot send or publish.",
+  "agentUpdateInstructions": "From 0.1.1, keep the existing store and settings. No new migrations. Follow Update in OPERATIONS.md. Check returned feedback against History using a fictional draft. From 0.1.0, also follow the instructions for migration 0050 before assigning a single reviewer.",
   "screenshots": [
     {
       "path": ".github/assets/release/lapel-tone.webp",

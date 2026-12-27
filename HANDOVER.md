@@ -1,8 +1,14 @@
-# Lapel 0.1.1 · Choose a reviewer
+# Lapel 0.1.2 · Find a returned message
 
 Signed by Codex, 27 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+
+## Reading a return during a busy shift
+
+In two local sessions an invited reader sent back a message while the owner was writing a note on another draft. The owner refocused the window, opened the feedback and kept the unfinished note. Two identical subjects with different source items and revisions matched their History entries on 320, 390, 1360 and 1440 pixel views, with and without other work waiting. A rewrite in Lapel went back to the owner for a fresh decision.
+
+These checks used fictional drafts in a desktop browser, including narrow views. They did not test a physical phone, a hosted installation or sending. There is no new migration from 0.1.1.
 
 ## Choosing one reviewer
 
