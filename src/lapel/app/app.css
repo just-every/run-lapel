@@ -169,6 +169,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .entry:first-child { border: none; padding-top: 0; }
 .lapel-app .entry summary { display: block; list-style: none; position: relative; padding: 4px 27px 4px 0; }
 .lapel-app .entry summary::after { position: absolute; right: 3px; top: 15px; }
+.lapel-app .entry .origin { display: block; white-space: pre-wrap; }
 .lapel-app .entry strong { font-size: 18px; color: var(--rer-text); }
 .lapel-app .state { font-size: 15px; }
 .lapel-app .preview { display: block; color: var(--rer-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

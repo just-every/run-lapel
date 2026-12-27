@@ -109,7 +109,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "89ef7a40d5f9573d21da4ecaca5e4a9c32eb1e1136f8be8aafb69d18b6837771",
+      "sha256": "94987d52c2de1fa551f65d3eb2cf6a2da69f3e1bceb12f0b62e9c53bc4e42331",
       "executable": false
     },
     "CONTRACT.md": {
@@ -129,7 +129,7 @@
       "executable": false
     },
     "docs/routing.md": {
-      "sha256": "497f5f0757e9baf013da2ee66cac5668c677f11f65138c694a792f7288c64a95",
+      "sha256": "7090814034fb92f55cdbc35a75462f23d48e7669a6373ef981882e0f98f37e77",
       "executable": false
     },
     "edition.json": {
@@ -405,7 +405,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "f9ccbe980270f828ea932f7ea4e5b320b7adf63043b26e2c533cd20bb250a0da",
+      "sha256": "357e3c8a5e1843f8b31f068bbcb79713f14a3082ca3127e5802135e6df06b7f1",
       "executable": false
     },
     "rer-project.json": {
@@ -769,11 +769,11 @@
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "1cd31140e704b04f0736d5087a3e6f2ab386490a7ba1aea09508eca9f6b80b7f",
+      "sha256": "6884ef1c1c603118c86f9c6e8ef87ef6ea13f844be25b7f222402275aa7cd18d",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
-      "sha256": "7487d08cc0173e2f4775e2cf6b3543be8f9a0e49de50a0446af3b4cacbce1173",
+      "sha256": "82236aa788fb72da727637b59f76c3d5fb8e52f19179a4bc102df42d05bc0771",
       "executable": false
     },
     "src/lapel/app/index.tsx": {
@@ -809,7 +809,7 @@
       "executable": false
     },
     "src/lapel/door/tools.ts": {
-      "sha256": "d809d744dadebb9233cc2fb25a4706043bab58c414e7401d293af15271ae1692",
+      "sha256": "8488b056be33234d63c18bb911d6cc5778ae606cbcbf869adfad89e3884ce210",
       "executable": false
     },
     "src/lapel/door/write.ts": {

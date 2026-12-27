@@ -188,6 +188,8 @@ Keep names, addresses and links out of `reference`. A report can move from `unkn
 | `withdrawn` | Do not use it |
 | `expired` | Check that the message is still wanted, then submit a new revision |
 
+If the business holds a withdrawal or outcome request, the owner can match its review ID to an expanded entry in **History**. For connected drafts the entry also lists the source item and revision. A request from a writer without read access shows the review ID without a draft preview. If the owner cannot identify the right item, leave the request pending and check the original record.
+
 Use `lapel.withdraw` when a message is no longer wanted. It takes the draft out of review and use, keeps its record and does not recall anything already sent.
 
 ## If a call is refused

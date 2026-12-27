@@ -85,6 +85,41 @@ function previewLine(value: string, limit: number) {
   return line
 }
 
+const noReview = 'No saved review matches this ID'
+const matchReceipt = 'Match the review ID in History or on the original tool’s receipt.'
+
+async function draftPreview(ctx: ToolContext, id: string) {
+  // Leave review_not_found to run, after any required owner decision.
+  const review = await fromQueue(status(ctx.db, actor(ctx), id).catch(error => {
+    if (error instanceof QueueError && error.status === 404) return null
+    throw error
+  }))
+  if (!review) return null
+
+  // The door checks the preview again at approval. A verdict can arrive while the request waits.
+  const { channel, venue, revision, subject, body } = review
+  return {
+    name: `${draftKind[channel]} ${previewLine(venue, 50)} · Revision ${previewLine(revision, 32)}`,
+    text: [
+      ...(subject ? ['Subject · ' + previewLine(subject, 80)] : []),
+      'Draft · ' + previewLine(body, 120),
+      '', 'Review ID · ' + id,
+    ].join('\n'),
+  }
+}
+
+async function changeSummary(ctx: ToolContext, id: string, action: string, items: string[]) {
+  // With write-only access, use the supplied receipt ID without checking whether the draft exists.
+  const canRead = ctx.scopes.includes(read.scope)
+  const draft = canRead ? await draftPreview(ctx, id) : null
+  const name = canRead ? draft?.name ?? noReview : 'No draft preview with write-only access'
+  return {
+    target: { name: action + ' · ' + name, id },
+    text: draft?.text ?? 'Review ID · ' + id,
+    items: [matchReceipt, ...items],
+  }
+}
+
 export const tools = [
   defineTool({
     ...write, ...sensitive, name: 'lapel.submit', title: 'Ask for a human tone review',
@@ -105,7 +140,11 @@ export const tools = [
           'Channel ' + args.channel, 'Audience and situation • ' + args.context,
           ...(args.subject ? ['Subject • ' + args.subject] : []),
           await audience(ctx.db, args),
-          'Revision ' + args.revision, ...(args.previousId ? ['Replaces ' + args.previousId] : []),
+          'Revision ' + args.revision,
+          ...(args.previousId ? [
+            'Replaces review ID · ' + args.previousId, matchReceipt,
+            'Any earlier tone approval stops applying. This revision needs its own review.',
+          ] : []),
           args.expiresAt ? 'Expires at Unix millisecond ' + args.expiresAt : 'Expires in 72 hours',
         ],
       }
@@ -120,22 +159,10 @@ export const tools = [
     inputSchema: schema.byId, outputSchema: schema.detail, untrusted: true,
     async summary(args, ctx) {
       const id = String(args.id)
-      // Leave review_not_found to run, after any required owner decision.
-      const review = await fromQueue(status(ctx.db, actor(ctx), id).catch(error => {
-        if (error instanceof QueueError && error.status === 404) return null
-        throw error
-      }))
-      if (!review) return { target: { name: 'No saved review matches this ID' }, text: id }
-
-      // The door checks the preview again at approval. A verdict can arrive while the request waits.
-      const { channel, venue, revision, subject, body } = review
+      const draft = await draftPreview(ctx, id)
+      if (!draft) return { target: { name: noReview }, text: id }
       return {
-        target: { name: `${draftKind[channel]} ${previewLine(venue, 50)} · Revision ${previewLine(revision, 32)}` },
-        text: [
-          ...(subject ? ['Subject · ' + previewLine(subject, 80)] : []),
-          'Draft · ' + previewLine(body, 120),
-          '', 'Review ID · ' + id,
-        ].join('\n'),
+        target: { name: draft.name }, text: draft.text,
         items: ['Approval lets the agent read the draft and its review. It does not approve the tone or send the message.'],
       }
     },
@@ -165,7 +192,10 @@ export const tools = [
     ...write, ...sensitive, name: 'lapel.withdraw', title: 'Withdraw a review',
     description: 'Withdraw one revision from review and further use. This retains its history and does not recall a message.',
     inputSchema: schema.byId,
-    summary: args => ({ target: { name: 'Withdraw review', id: String(args.id) } }),
+    summary: (args, ctx) => changeSummary(ctx, String(args.id), 'Withdraw', [
+      'Withdrawing takes this revision out of review and use. Any earlier tone approval stops applying.',
+      'Lapel keeps the history. This does not approve the tone, send a message or recall one.',
+    ]),
     async run(args, ctx) {
       return receipt(await fromQueue(withdraw(ctx.db, actor(ctx), String(args.id))))
     },
@@ -174,10 +204,10 @@ export const tools = [
     ...write, ...sensitive, name: 'lapel.outcome', title: 'Record the source outcome',
     description: 'Record what the source reports for this exact review ID. Use unknown if evidence is missing. This never sends anything or changes the tone decision.',
     inputSchema: schema.report,
-    summary: args => ({
-      target: { name: 'Record outcome', id: String(args.id) },
-      items: ['Source reports ' + args.result, ...(args.reference ? ['Reference ' + args.reference] : [])],
-    }),
+    summary: (args, ctx) => changeSummary(ctx, String(args.id), 'Record outcome', [
+      'Source reports ' + args.result, ...(args.reference ? ['Reference ' + args.reference] : []),
+      'Approval records this report only. It does not change the tone decision, permit use or send the message.',
+    ]),
     async run(args, ctx) {
       return receipt(await fromQueue(outcome(ctx.db, actor(ctx), String(args.id), args.result as Outcome, args.reference as string | undefined)))
     },

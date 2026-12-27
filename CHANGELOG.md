@@ -4,6 +4,8 @@
 
 - Choose one invited adult to review a particular message. The owner can always read it and answer. Rewrites start private.
 - An owner can give an agent a reference to the chosen reviewer without sharing the list of names and addresses. If the person leaves and comes back, the new invitation has a different reference.
+- See the original item and revision for a connected draft in History. Match the review ID there before agreeing to an agent’s request to withdraw a draft or record an outcome.
+- Skip beyond the first page of a busy queue without making a decision.
 - Migration 0050 keeps previous drafts and who could read them. See [Update](OPERATIONS.md#update) before upgrading.
 
 ## 0.1.0

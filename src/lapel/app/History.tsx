@@ -71,6 +71,9 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
         <summary>
           <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
           <span className="meta">{channelNames[review.channel]} · {dateTime(review.createdAt)}</span>
+          {review.source !== 'lapel' && <span className="meta origin">
+            Source <bdi>{review.source}</bdi> · Item ID <bdi>{review.sourceId}</bdi> · Revision <bdi>{review.revision}</bdi>
+          </span>}
           <span className="preview">{review.subject || review.body}</span>
         </summary>
         <RecordView api={api} review={review} refresh={refresh} active={active}/>
@@ -107,6 +110,7 @@ function RecordView({ api, review, refresh, active }: {
     <Message card={review}/>
     <p className="meta">
       <SharedWith review={review} active={active}/>
+      <br/>Review ID · <bdi>{review.id}</bdi>
       <br/>{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
     </p>
     {decision && <p className="feedback">
