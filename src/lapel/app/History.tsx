@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Review } from '../queue/types'
 import type { Person } from '../people'
-import { dateTime, failure, useRead, type Api } from './api'
+import { dateTime, failure, useOnRefocus, useRead, type Api } from './api'
 import { mayRevise } from './Add'
 import { SharedWith, useReviewers } from './Sharing'
 import { channelNames, Message } from './Message'
@@ -23,22 +23,57 @@ function Origin({ review }: { review: Review }) {
   </span>
 }
 
-export function ReturnedWork({ review, error, compact }: { review?: Review, error: string, compact: boolean }) {
-  const all = <a href="/app?view=history&state=returned">View returned messages</a>
-  if (error) return <p className="aside">Couldn’t check for returns. {all}</p>
-  if (!review) return null
+function ReviewId({ review }: { review: Review }) {
+  return <>Review ID · <bdi>{review.id}</bdi></>
+}
+
+function excerpt(text: string) {
   // A visual ellipsis alone would leave the entire post in the live region.
-  const preview = Array.from(review.subject || review.body)
-  const feedback = <>
+  const characters = Array.from(text)
+  return characters.length > 120 ? characters.slice(0, 120).join('') + '…' : text
+}
+
+function Decision({ decision }: { decision: Review['decision'] }) {
+  return decision && <p className="feedback">
+    <bdi>{decision.by}</bdi> {decision.choice === 'return' ? 'returned it as ' + decision.reason : 'approved the tone'} · {dateTime(decision.at)}
+    {decision.note && <span dir="auto">{decision.note}</span>}
+  </p>
+}
+
+const allReturns = <a href="/app?view=history&state=returned">View returned messages</a>
+
+function Feedback({ review }: { review: Review }) {
+  return <>
     <div>
-      {!compact && <h2>Returned for revision</h2>}
-      <p className="preview" dir="auto">{preview.slice(0, 120).join('')}{preview.length > 120 && '…'}</p>
-      <p className="meta"><bdi>{review.venue}</bdi> · {review.decision?.reason} wording</p>
-      <Origin review={review}/>
+      <p className="meta"><bdi>{review.venue}</bdi> · {channelNames[review.channel]} · {labels[review.state]}</p>
+      {review.subject && <h3 dir="auto">{excerpt(review.subject)}</h3>}
+      <p dir="auto">{excerpt(review.body)}</p>
+      {review.source === 'lapel' ? <p className="meta"><ReviewId review={review}/></p> : <Origin review={review}/>}
     </div>
-    {review.decision?.note && <p className="feedback" dir="auto">{review.decision.note}</p>}
-    {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
-    <div className="buttons"><Revise review={review}/>{all}</div>
+    <Decision decision={review.decision}/>
+    {review.state === 'returned' && <>
+      {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
+      <div className="buttons"><Revise review={review}/>{allReturns}</div>
+    </>}
+  </>
+}
+
+export function SettledReview({ api, id }: { api: Api, id: string }) {
+  // Returns are listed by submission order. The newest one can be a different draft.
+  const { value, error, refresh } = useRead<{ review: Review }>(api, '/api/reviews/' + encodeURIComponent(id))
+  useOnRefocus(refresh)
+  return <section className="settled paper inset stack" aria-live="polite">
+    {error ? <p>Couldn’t check this review. <a href="/app?view=history">View history</a></p> :
+      value ? <Feedback review={value.review}/> : <p>Checking this review…</p>}
+  </section>
+}
+
+export function ReturnedWork({ review, error, compact }: { review?: Review, error: string, compact: boolean }) {
+  if (error) return <p className="aside">Couldn’t check for returns. {allReturns}</p>
+  if (!review) return null
+  const feedback = <>
+    {!compact && <h2>Returned for revision</h2>}
+    <Feedback review={review}/>
   </>
   return compact ? <details key={review.id} className="returned">
     <summary className="row">Feedback on a returned message</summary>
@@ -76,22 +111,31 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
   const { value, error, refresh } = useRead<{ reviews: Review[] }>(api, path)
   const reviews = value?.reviews
   const { active, refresh: refreshPeople } = useReviewers(api, !!reviews?.some(review => review.sharing === 'named'))
+  function refreshPage() {
+    refresh()
+    refreshPeople()
+  }
+  useOnRefocus(refreshPage)
   return <section className="paper inset stack">
     {error ? <p role="alert">{error}</p> : !reviews ? <p role="status">Opening history…</p> :
       !reviews.length ? <p>No messages here.</p> :
       reviews.map(review => <details key={review.id} className="entry">
         <summary>
           <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
-          <span className="meta">{channelNames[review.channel]} · {dateTime(review.createdAt)}</span>
+          <span className="meta">
+            {channelNames[review.channel]} · {dateTime(review.createdAt)}
+            {review.decision && <> · Reviewed by <bdi>{review.decision.by}</bdi></>}
+          </span>
           <Origin review={review}/>
-          <span className="preview">{review.subject || review.body}</span>
+          {review.subject && <span className="preview" dir="auto">{excerpt(review.subject)}</span>}
+          <span className="preview" dir="auto">{excerpt(review.body)}</span>
         </summary>
         <RecordView api={api} review={review} refresh={refresh} active={active}/>
       </details>)}
     <div className="buttons">
       {newer && <button onClick={newer}>Newer</button>}
       {reviews?.length === 20 && <button onClick={() => older(reviews[reviews.length - 1].id)}>Older</button>}
-      <button className="text" onClick={() => { refresh(); refreshPeople() }}>Refresh</button>
+      <button className="text" onClick={refreshPage}>Refresh</button>
     </div>
   </section>
 }
@@ -120,13 +164,10 @@ function RecordView({ api, review, refresh, active }: {
     <Message card={review}/>
     <p className="meta">
       <SharedWith review={review} active={active}/>
-      <br/>Review ID · <bdi>{review.id}</bdi>
+      <br/><ReviewId review={review}/>
       <br/>{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
     </p>
-    {decision && <p className="feedback">
-      {decision.by} {decision.choice === 'return' ? 'returned it as ' + decision.reason : 'approved the tone'} · {dateTime(decision.at)}
-      {decision.note && <span dir="auto">{decision.note}</span>}
-    </p>}
+    <Decision decision={decision}/>
     {outcome && <p>Reported outcome · {outcome.result} · {dateTime(outcome.at)}</p>}
     {review.source !== 'lapel' && <p>Make any changes in {review.source} and request a fresh review there.</p>}
     {error && <p role="alert">{error}</p>}

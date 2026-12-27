@@ -1,8 +1,14 @@
-# Lapel 0.1.2 · Find a returned message
+# Lapel 0.1.3 · Return to an open review
 
 Signed by Codex, 27 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+
+## Two readers and one message
+
+A second reader returned a fictional email while its owner was writing. On returning to the tab, the owner could copy their unfinished note and see the other reader’s decision on the right email. A second email with the same subject remained undecided. The same check with an approval gave the owner a different result. We repeated the exercise at 390 and 1440 pixels in desktop Chromium.
+
+Lapel checks on window focus and when a hidden page becomes visible. A window left in front can still show an old view. Use **Refresh** in History to check again. The saved decision wins. There is no background delivery.
 
 ## Reading a return during a busy shift
 

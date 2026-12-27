@@ -109,7 +109,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "74f84bc8c355648e6b9a1c249489eeca78270a4a25c5278960bc321c0c88ac64",
+      "sha256": "8d05563e9f8c4860916e00d8a51d42056b446e25383e76f29c5674d867f2dfde",
       "executable": false
     },
     "CONTRACT.md": {
@@ -137,7 +137,7 @@
       "executable": false
     },
     "HANDOVER.md": {
-      "sha256": "d6260fec031a13bf4516d7d1d4c0834417250cdde10516684a486e43af9ddd01",
+      "sha256": "00d1a7b29a4d40bcff9c4619308b28598fa231bacec8e148d67767bc32bf0953",
       "executable": false
     },
     "HOMEPAGE-VARIANTS.md": {
@@ -273,11 +273,11 @@
       "executable": false
     },
     "OPERATIONS.md": {
-      "sha256": "586666baaaf942f41bd00297464471d7d64f4710a674eac40b731aa0dc1ce9f4",
+      "sha256": "5159c5c17c551e64c7f5ad4a7a05808c55f28977ac168a0bc6ee1034a7449ebc",
       "executable": false
     },
     "package.json": {
-      "sha256": "1d00c65de0c0f2c9c173d67cbcfe0aae3ba5d7dbd7dc0aaa4fb181777b6d04c6",
+      "sha256": "d08237b1e0d2c2638f7354df0a30741e840d7f36ccbf0e4fb3fe304b230f7795",
       "executable": false
     },
     "packaging.json": {
@@ -401,11 +401,11 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "bce9ec60fa1fcf4f3b31613e865f24da46d6b437a0f5cd96dedd53b40593b4e5",
+      "sha256": "92da22c4f480c070cac7827f65df517e5f63eac08725c57b668d5d7b9834ec7c",
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "6dae3debea44b07983ebdc133a74a02f8d09a5ad7b1130aaa676477d0d8bc88e",
+      "sha256": "db53598b934254fda9f5e6d2695b84ee5751cd0f1c2cb6db30a6f54bca8492aa",
       "executable": false
     },
     "rer-project.json": {
@@ -577,7 +577,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "d1480484308b2aea35915086c04a65ccf369c917d3ad4d2b2b882e8161194826",
+      "sha256": "132fedfb231cd132b97ef648679770f2795c548af3c5f232a5e5b8d14fa8fd69",
       "executable": false
     },
     "src/auth.server.ts": {
@@ -765,15 +765,15 @@
       "executable": false
     },
     "src/lapel/app/api.ts": {
-      "sha256": "d9ec8b6d8d22345ca4ac2898a40d6f74925b8f659e3e3108d24dbff8f912ca33",
+      "sha256": "a90e8a4ec6cf32860766f936b5e18e79395e88acf0c9819c8ee4740de0d0c2e9",
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "c5137a240eaccfc0028bb96b2efa762418ab4ca38dd1303c7bef66afaed7faef",
+      "sha256": "8bd664db7272c6789aaee09a6385860c5d930496962d9b03aaedb98b4e802276",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
-      "sha256": "8bcdea5d74fd891b7d42b2aed30b2adcef12fa5bf59d93e08f9d7f595ff28bef",
+      "sha256": "3c634f36059606858c69206d49118ad9439dc3aa5f73472b948993467b852297",
       "executable": false
     },
     "src/lapel/app/index.tsx": {
@@ -785,7 +785,7 @@
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "be30192d832cc9f51c33726c6947069e31788462f98ac07f561c6dab2d7ec5f9",
+      "sha256": "7465f3e7f51e577e67d03997738aa35222d01e2e4bc4f5dc28c155387f38a974",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {

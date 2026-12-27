@@ -133,6 +133,8 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 Read [Changes](CHANGELOG.md) and back up first. Merge the new tag, then prepare the new version.
 
+From 0.1.2 to 0.1.3, keep the existing store and settings. No migrations are needed. For a local check, open the same fictional draft in two windows. Return it with a note in the second window. Go back to the first window. Confirm the owner sees that note for the right message and that History agrees. Any unfinished note in the first window should stay separate.
+
 From 0.1.1 to 0.1.2, keep the existing store and settings. There are no new migrations. To check the update, return a fictional message while a second one is waiting. Check that the owner can open its feedback above the second message and find it in History.
 
 When updating from 0.1.0, migration 0050 adds the reference for a single reviewer. Existing drafts keep the audience originally selected. Keep the existing store and bindings. Wait for the update to finish before assigning a draft to one reviewer, and check the choice in History. An older agent should keep using owner-only review until it understands the new choice.

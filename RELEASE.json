@@ -1,10 +1,10 @@
 {
-  "version": "0.1.2",
-  "previousVersion": "0.1.1",
-  "publicReleaseNotes": "Owners can read feedback while other messages are waiting and identify the exact version to fix. Lapel asks before a link discards unfinished edits. When you select one reader, it confirms that either of you can decide.",
+  "version": "0.1.3",
+  "previousVersion": "0.1.2",
+  "publicReleaseNotes": "When you come back to Lapel, the queue and History check for changes. If someone has already decided on the message you were reading, you can copy your unfinished note. The owner can see who decided and which draft they read.",
   "migrations": [],
   "breaking": false,
-  "agentUpdateInstructions": "From 0.1.1, keep the existing store and settings. No new migrations. Follow Update in OPERATIONS.md. Check returned feedback against History using a fictional draft. From 0.1.0, also follow the instructions for migration 0050 before assigning a single reviewer.",
+  "agentUpdateInstructions": "From 0.1.2, keep the existing store and settings. No new migrations. Follow Update in OPERATIONS.md. Return to an open review after a second reader decides on that draft. Check the recorded decision in History before making a revision. From 0.1.0, also follow the steps for migration 0050 before assigning a single reviewer.",
   "screenshots": [
     {
       "path": ".github/assets/release/lapel-tone.webp",

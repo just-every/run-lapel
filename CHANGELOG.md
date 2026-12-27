@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.3
+
+- Return to an open window to see new messages and recent decisions in the queue and History.
+- If someone else has already decided, the owner can see the outcome for that exact message. You can copy your unfinished note before moving on.
+- History shows the subject and a preview of the message so you can distinguish drafts with the same subject.
+- No database changes from 0.1.2.
+
 ## 0.1.2
 
 - Lapel asks before a link takes you away from an unfinished return note or message.

@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card, Reason, Review, Verdict } from '../queue/types'
-import { failure, RequestError, useRead, type Api, type Queue } from './api'
+import { failure, RequestError, useOnRefocus, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
-import { ReturnedWork } from './History'
+import { ReturnedWork, SettledReview } from './History'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
 type Props = { api: Api, initial: Card[], owner: boolean }
@@ -21,8 +21,9 @@ export function Reader({ api, initial, owner }: Props) {
   const [uncertain, setUncertain] = useState(false)
   const [settled, setSettled] = useState('')
   const start = useRef<HTMLHeadingElement>(null)
-  const returns = useRead<{ reviews: Review[] }>(api, owner ? '/api/reviews?state=returned&limit=1' : null)
-  const recheckReturns = useEffectEvent(returns.refresh)
+  const returns = useRead<{ reviews: Review[] }>(api, owner && !settled ? '/api/reviews?state=returned&limit=1' : null)
+  // A tap or a newer refocus supersedes an outstanding background read.
+  const check = useRef(0)
 
   function toTop() {
     start.current?.focus({ preventScroll: true })
@@ -32,6 +33,7 @@ export function Reader({ api, initial, owner }: Props) {
   // Skipping changes this view only. The message remains pending for every reader.
   function skip() {
     if (!card || busy || uncertain || settled) return
+    check.current++
     setLastSkipped(card.id)
     setCards(cards.slice(1))
     setAdvanced(true)
@@ -40,37 +42,51 @@ export function Reader({ api, initial, owner }: Props) {
     if (cards.length === 1) void refresh({ after: card.id })
   }
 
-  // A skipped item can precede the open one. Never swap out a still-waiting
-  // message or an unfinished return note when the owner refocuses the window.
-  useEffect(() => {
-    if (!owner || busy || uncertain) return
-    const id = card?.id
-    let active = true, checking = false
-    async function recheck() {
-      if (checking || document.visibilityState !== 'visible') return
-      // A different message may have come back, even with no card open.
-      recheckReturns()
-      if (!id || settled) return
-      checking = true
-      try {
-        const { cards } = await api<Queue>(queuePath(lastSkipped))
-        if (active && !cards.some(item => item.id === id)) setSettled('This message is no longer waiting.')
-      } catch {
-        // A connection failure is not a decision. The server still checks every tap.
-      } finally {
-        checking = false
+  useOnRefocus(() => {
+    if (!uncertain) void checkQueue()
+  })
+
+  async function checkQueue() {
+    if (busy || settled) return
+    const request = ++check.current
+    if (uncertain) {
+      setBusy(true)
+      setError('')
+    } else if (owner) returns.refresh()
+    // Keep the open editor. A Skip during the check must fetch its own page
+    // instead of opening a cached message that may already have a decision.
+    if (card) setCards([card])
+    try {
+      const { cards } = await api<Queue>(queuePath(lastSkipped))
+      if (request !== check.current) return
+      const index = card ? cards.findIndex(item => item.id === card.id) : 0
+      if (index < 0) {
+        setError('')
+        // Disappearance alone cannot tell us whose decision was recorded.
+        setSettled(uncertain
+          ? 'This message is no longer waiting. We couldn’t confirm your decision.'
+          : 'This message is no longer waiting.')
+        if (uncertain) toTop()
+        return
       }
+      setCards(cards.slice(index))
+      if (uncertain) setUncertain(false)
+      if (!card) {
+        setError('')
+        setReceipt('')
+        setAdvanced(true)
+        if (cards.length) toTop()
+      }
+    } catch (err) {
+      // A failed check says nothing about a decision on the open message.
+      if ((!card || uncertain) && request === check.current) setError(failure(err))
+    } finally {
+      if (uncertain) setBusy(false)
     }
-    window.addEventListener('focus', recheck)
-    document.addEventListener('visibilitychange', recheck)
-    return () => {
-      active = false
-      window.removeEventListener('focus', recheck)
-      document.removeEventListener('visibilitychange', recheck)
-    }
-  }, [owner, card, lastSkipped, api, settled, busy, uncertain])
+  }
 
   async function refresh({ confirmation = '', after = lastSkipped } = {}) {
+    check.current++
     setReceipt(confirmation)
     setBusy(true)
     setError('')
@@ -79,7 +95,6 @@ export function Reader({ api, initial, owner }: Props) {
       const { cards } = await api<Queue>(queuePath(after))
       // A receipt belongs to the completed action, never the next message.
       if (cards.length) setReceipt('')
-      else if (uncertain) setReceipt('That message is no longer waiting.')
       setCards(cards)
       setLastSkipped(after)
       setAdvanced(true)
@@ -97,6 +112,7 @@ export function Reader({ api, initial, owner }: Props) {
 
   async function decide(verdict: Verdict) {
     if (!card || busy || uncertain || settled) return
+    check.current++
     setBusy(true)
     setError('')
     setReceipt('')
@@ -106,7 +122,6 @@ export function Reader({ api, initial, owner }: Props) {
       setBusy(false)
       if (err instanceof RequestError && (err.status === 404 || err.status === 409)) {
         setSettled(err.message)
-        if (owner) returns.refresh()
         toTop()
       } else if (err instanceof RequestError && err.status < 500) {
         setError(err.message)
@@ -131,14 +146,15 @@ export function Reader({ api, initial, owner }: Props) {
     {reading && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
     {reading && returnedWork}
     <div role="status" className="receipt">{receipt}</div>
-    {reading ? <ReviewCard key={card.id} card={card} disabled={busy || uncertain}
-      advanced={advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
+    {card && <ReviewCard key={card.id} card={card} settled={!!settled} disabled={busy || uncertain}
+      uncertain={uncertain} advanced={advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
       {error && <p role="alert">{error}</p>}
       {uncertain && <div className="stack">
         <p role="alert">We couldn’t confirm your decision. Check whether the message is still waiting.</p>
-        <button disabled={busy} onClick={() => refresh()}>Check again</button>
+        <button disabled={busy} onClick={checkQueue}>Check again</button>
       </div>}
-    </ReviewCard> : <section className="paper inset stack">
+    </ReviewCard>}
+    {!reading && <section className="paper inset stack">
       {settled ? <h2 role="status">{settled}</h2> :
         !error && <h2 role="status">{busy ? 'Checking for messages…' :
           showSkipped ? 'No more messages to show.' : 'No messages waiting.'}</h2>}
@@ -149,12 +165,13 @@ export function Reader({ api, initial, owner }: Props) {
         {owner && !error && !settled && !showSkipped && <a href="/app?view=add">Add message</a>}
       </div>}
     </section>}
-    {!reading && !busy && !error && returnedWork}
+    {settled && owner && card && <SettledReview api={api} id={card.id}/>}
+    {!card && !busy && !error && returnedWork}
   </>
 }
 
-function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, children }: {
-  card: Card, disabled: boolean, advanced: boolean, decide: (verdict: Verdict) => void,
+function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip, showSkipped, children }: {
+  card: Card, settled: boolean, disabled: boolean, uncertain: boolean, advanced: boolean, decide: (verdict: Verdict) => void,
   skip: () => void, showSkipped?: () => void, children: ReactNode,
 }) {
   const [returning, setReturning] = useState(false)
@@ -162,13 +179,38 @@ function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, child
   const [locked, setLocked] = useState(advanced)
   const actions = useRef<HTMLDivElement>(null)
   const returnButton = useRef<HTMLButtonElement>(null)
-  useUnsavedChanges(returning && !!note.trim(), 'Discard your unsent return note and leave this page?')
+  useUnsavedChanges(returning && !!note.trim(), uncertain
+    ? 'Discard your local copy of the attempted note and leave this page?'
+    : 'Discard your unsent return note and leave this page?')
 
   useEffect(() => {
-    // On a fast connection two taps can land on different messages.
-    const timer = window.setTimeout(() => setLocked(false), 550)
-    return () => window.clearTimeout(timer)
-  }, [])
+    // Only a new card needs one uninterrupted interval in the foreground.
+    if (!locked) return
+    const inView = () => document.visibilityState === 'visible' && document.hasFocus()
+    let timer: number | undefined
+    function stop() {
+      window.clearTimeout(timer)
+      timer = undefined
+    }
+    function watch() {
+      if (!inView()) return stop()
+      if (timer !== undefined) return
+      timer = window.setTimeout(() => {
+        timer = undefined
+        if (inView()) setLocked(false)
+      }, 550)
+    }
+    window.addEventListener('blur', stop)
+    window.addEventListener('focus', watch)
+    document.addEventListener('visibilitychange', watch)
+    watch()
+    return () => {
+      stop()
+      window.removeEventListener('blur', stop)
+      window.removeEventListener('focus', watch)
+      document.removeEventListener('visibilitychange', watch)
+    }
+  }, [locked])
   function toggle() {
     setReturning(!returning)
     requestAnimationFrame(() => {
@@ -181,6 +223,11 @@ function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, child
     decide({ choice: 'return', reason, ...(note.trim() && { note }) })
   }
 
+  if (settled) return returning && note.trim() ? <label className="unsent">
+    {uncertain ? 'Your attempted note' : 'Your unsent note'} <span>(copy it before moving on)</span>
+    <textarea rows={2} autoComplete="off" value={note} readOnly/>
+  </label> : null
+
   return <>
     <Message card={card}>
       <div className="actions" ref={actions}>
@@ -189,8 +236,9 @@ function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, child
             <h3 tabIndex={-1}>Choose a reason to return it</h3>
             <button className="text" disabled={disabled} onClick={toggle}>Cancel</button>
           </div>
-          <label htmlFor="note">Note for the writer <span>(optional)</span></label>
-          <textarea id="note" rows={2} maxLength={500} autoComplete="off" value={note} onChange={e => setNote(e.target.value)} disabled={disabled}/>
+          <label htmlFor="note">{uncertain ? 'Your attempted note' : <>Note for the writer <span>(optional)</span></>}</label>
+          <textarea id="note" rows={2} maxLength={500} autoComplete="off" value={note} onChange={e => setNote(e.target.value)}
+            readOnly={uncertain} disabled={disabled && !uncertain}/>
           <div className="buttons reasons">
             <button disabled={disabled} onClick={() => sendBack('unprofessional')}>Unprofessional</button>
             <button disabled={disabled} onClick={() => sendBack('offensive')}>Offensive</button>

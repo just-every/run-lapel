@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type { Card } from '../queue/types'
 
 export interface Queue {
@@ -31,6 +31,21 @@ export function client(endSession: (status: number) => void) {
 }
 
 export type Api = ReturnType<typeof client>
+
+export function useOnRefocus(refresh: () => void) {
+  const recheck = useEffectEvent(refresh)
+  useEffect(() => {
+    function visible() {
+      if (document.visibilityState === 'visible') recheck()
+    }
+    window.addEventListener('focus', visible)
+    document.addEventListener('visibilitychange', visible)
+    return () => {
+      window.removeEventListener('focus', visible)
+      document.removeEventListener('visibilitychange', visible)
+    }
+  }, [])
+}
 
 export function useRead<T>(api: Api, path: string | null) {
   const [value, setValue] = useState<T>()
