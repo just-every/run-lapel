@@ -809,7 +809,7 @@
       "executable": false
     },
     "src/lapel/door/tools.ts": {
-      "sha256": "4075f23fb7204926bf3526eb55333b7ac25549e6dfd0d91b3eb295dcb9fecb56",
+      "sha256": "d809d744dadebb9233cc2fb25a4706043bab58c414e7401d293af15271ae1692",
       "executable": false
     },
     "src/lapel/door/write.ts": {

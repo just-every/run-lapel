@@ -74,6 +74,17 @@ async function audience(db: D1Database, args: Record<string, unknown>): Promise<
 
 const receipt = ({ id, state, expiresAt }: Review) => ({ result: { id, state, expiresAt } })
 
+const draftKind = { email: 'Email from', post: 'Post on', reply: 'Reply on', dm: 'Direct message on' }
+
+function previewLine(value: string, limit: number) {
+  let line = ''
+  for (const char of value.trim().replace(/\s+/g, ' ')) {
+    if (line.length + char.length > limit) return line.trimEnd() + '…'
+    line += char
+  }
+  return line
+}
+
 export const tools = [
   defineTool({
     ...write, ...sensitive, name: 'lapel.submit', title: 'Ask for a human tone review',
@@ -107,6 +118,27 @@ export const tools = [
     ...read, ...sensitive, name: 'lapel.status', title: 'Check the current review',
     description: 'Read the exact draft, audience, sharing choice, current state, expiry, decision and reported outcome. A retained decision on a superseded, withdrawn or expired draft cannot clear it for use. Approval covers tone alone.',
     inputSchema: schema.byId, outputSchema: schema.detail, untrusted: true,
+    async summary(args, ctx) {
+      const id = String(args.id)
+      // Leave review_not_found to run, after any required owner decision.
+      const review = await fromQueue(status(ctx.db, actor(ctx), id).catch(error => {
+        if (error instanceof QueueError && error.status === 404) return null
+        throw error
+      }))
+      if (!review) return { target: { name: 'No saved review matches this ID' }, text: id }
+
+      // The door checks the preview again at approval. A verdict can arrive while the request waits.
+      const { channel, venue, revision, subject, body } = review
+      return {
+        target: { name: `${draftKind[channel]} ${previewLine(venue, 50)} · Revision ${previewLine(revision, 32)}` },
+        text: [
+          ...(subject ? ['Subject · ' + previewLine(subject, 80)] : []),
+          'Draft · ' + previewLine(body, 120),
+          '', 'Review ID · ' + id,
+        ].join('\n'),
+        items: ['Approval lets the agent read the draft and its review. It does not approve the tone or send the message.'],
+      }
+    },
     async run(args, ctx) {
       const { decision, ...review } = await fromQueue(status(ctx.db, actor(ctx), String(args.id)))
       if (!decision) return { result: review }
