@@ -32,5 +32,28 @@
     "0050_lapel_named.sql"
   ],
   "breaking": false,
-  "agentUpdateInstructions": "From 0.1.0, back up the installation and apply 0050_lapel_named.sql as described in OPERATIONS.md. Fresh installations need every migration in order. Existing owner and group requests still work. For a single reviewer choose named with the current reviewerGrant from the owner. If it is unavailable, stop and ask. Never widen access as a substitute. A new assignment needs a new revision. A tone decision alone cannot send or publish."
+  "agentUpdateInstructions": "From 0.1.0, back up the installation and apply 0050_lapel_named.sql as described in OPERATIONS.md. Fresh installations need every migration in order. Existing owner and group requests still work. For a single reviewer choose named with the current reviewerGrant from the owner. If it is unavailable, stop and ask. Never widen access as a substitute. A new assignment needs a new revision. A tone decision alone cannot send or publish.",
+  "screenshots": [
+    {
+      "path": ".github/assets/release/lapel-tone.webp",
+      "alt": "Lapel shows a print shop’s reply to a customer waiting for memorial photos. The reviewer can approve the tone, return the email or skip it.",
+      "caption": "Read the exact words in context. Approving the tone leaves the email unsent.",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": ".github/assets/release/lapel-note.webp",
+      "alt": "The reviewer flags “As we said yesterday” as impatient and suggests reassuring the customer that the prints will be ready in time.",
+      "caption": "Return the draft with a note about the phrase that sounds impatient.",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": ".github/assets/release/lapel-reviewer.webp",
+      "alt": "The revised email confirms Thursday pickup. Under “Who can review this version?”, the writer has selected one of two reviewers.",
+      "caption": "Each rewrite starts private. Choose one person to read the new wording.",
+      "width": 1600,
+      "height": 1000
+    }
+  ]
 }

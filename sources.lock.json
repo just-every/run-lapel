@@ -60,6 +60,18 @@
     }
   ],
   "files": {
+    ".github/assets/release/lapel-note.webp": {
+      "sha256": "e5cbaefeccebb66e488ff150d1886c937971b748b330239fe7a3fa14de9c3814",
+      "executable": false
+    },
+    ".github/assets/release/lapel-reviewer.webp": {
+      "sha256": "d418ba87eaf275db53571856df4a2d9f749e74b7d5d5bf6188f0c78fc375cd8e",
+      "executable": false
+    },
+    ".github/assets/release/lapel-tone.webp": {
+      "sha256": "d56591e6595511a1eb99c7e0dd1101aa7565878d98331dbe94ef1bb421477e4b",
+      "executable": false
+    },
     ".github/workflows/rer-managed.yml": {
       "sha256": "7f5f61b7c2548b27e2fc5c3e7b10bd874bb1de2232a98531c97b09dcd4043d73",
       "executable": false
@@ -393,7 +405,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "18c202956dfe69cda084fb17460d6a8d551642f86460f141f754b0dd69f6eb33",
+      "sha256": "f9ccbe980270f828ea932f7ea4e5b320b7adf63043b26e2c533cd20bb250a0da",
       "executable": false
     },
     "rer-project.json": {
