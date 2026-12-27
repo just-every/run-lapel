@@ -6,12 +6,14 @@ import { ReturnedWork } from './History'
 
 type Props = { api: Api, initial: Card[], owner: boolean }
 
+const queuePath = (after: string) => after ? '/api/queue?after=' + encodeURIComponent(after) : '/api/queue'
+
 export function Reader({ api, initial, owner }: Props) {
   const [cards, setCards] = useState(initial)
-  const [skipped, setSkipped] = useState(() => new Set<string>())
+  // We read oldest first. Only the last skip is needed to resume this visit.
+  const [lastSkipped, setLastSkipped] = useState('')
   const [advanced, setAdvanced] = useState(false)
-  const card = cards.find(item => !skipped.has(item.id))
-  const onlySkipped = !card && cards.length > 0
+  const card = cards[0]
   const [receipt, setReceipt] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -27,10 +29,12 @@ export function Reader({ api, initial, owner }: Props) {
   // Skipping changes this view only. The message remains pending for every reader.
   function skip() {
     if (!card || busy || uncertain || settled) return
-    setSkipped(new Set(skipped).add(card.id))
+    setLastSkipped(card.id)
+    setCards(cards.slice(1))
     setAdvanced(true)
     setError('')
     toTop()
+    if (cards.length === 1) void refresh({ after: card.id })
   }
 
   // A skipped item can precede the open one. Never swap out a still-waiting
@@ -43,7 +47,7 @@ export function Reader({ api, initial, owner }: Props) {
       if (checking || document.visibilityState !== 'visible') return
       checking = true
       try {
-        const { cards } = await api<Queue>('/api/queue')
+        const { cards } = await api<Queue>(queuePath(lastSkipped))
         if (active && !cards.some(item => item.id === id)) setSettled('This message is no longer waiting.')
       } catch {
         // A connection failure is not a decision. The server still checks every tap.
@@ -58,19 +62,19 @@ export function Reader({ api, initial, owner }: Props) {
       window.removeEventListener('focus', recheck)
       document.removeEventListener('visibilitychange', recheck)
     }
-  }, [owner, card, api, settled, busy, uncertain])
+  }, [owner, card, lastSkipped, api, settled, busy, uncertain])
 
-  async function refresh(confirmation = '', resume = false) {
+  async function refresh({ confirmation = '', after = lastSkipped } = {}) {
     setReceipt(confirmation)
     setBusy(true)
     setError('')
     try {
-      const { cards } = await api<Queue>('/api/queue')
+      const { cards } = await api<Queue>(queuePath(after))
       // A receipt belongs to the completed action, never the next message.
       if (cards.length) setReceipt('')
       else if (uncertain) setReceipt('That message is no longer waiting.')
       setCards(cards)
-      setSkipped(new Set(cards.filter(item => !resume && skipped.has(item.id)).map(item => item.id)))
+      setLastSkipped(after)
       setAdvanced(true)
       setSettled('')
       setUncertain(false)
@@ -81,6 +85,8 @@ export function Reader({ api, initial, owner }: Props) {
       setBusy(false)
     }
   }
+
+  const showSkipped = lastSkipped ? () => refresh({ after: '' }) : undefined
 
   async function decide(verdict: Verdict) {
     if (!card || busy || uncertain || settled) return
@@ -104,7 +110,7 @@ export function Reader({ api, initial, owner }: Props) {
     }
     setCards([])
     toTop()
-    await refresh(verdict.choice === 'approve' ? 'Tone approved.' : 'Returned for rewording.')
+    await refresh({ confirmation: verdict.choice === 'approve' ? 'Tone approved.' : 'Returned for rewording.' })
   }
 
   return <>
@@ -112,7 +118,7 @@ export function Reader({ api, initial, owner }: Props) {
     {card && !settled && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
     <div role="status" className="receipt">{receipt}</div>
     {card && !settled ? <ReviewCard key={card.id} card={card} disabled={busy || uncertain}
-      advanced={advanced} decide={decide} skip={skip}>
+      advanced={advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
       {error && <p role="alert">{error}</p>}
       {uncertain && <div className="stack">
         <p role="alert">We couldn’t confirm your decision. Check whether the message is still waiting.</p>
@@ -121,21 +127,21 @@ export function Reader({ api, initial, owner }: Props) {
     </ReviewCard> : <section className="paper inset stack">
       {settled ? <h2 role="status">{settled}</h2> :
         !error && <h2 role="status">{busy ? 'Checking for messages…' :
-          onlySkipped ? 'Skipped messages are still waiting.' : 'No messages waiting.'}</h2>}
+          showSkipped ? 'No more messages to show.' : 'No messages waiting.'}</h2>}
       {error && <p role="alert">{error}</p>}
       {!busy && <div className="buttons">
-        {onlySkipped && <button onClick={() => refresh('', true)}>Show skipped messages</button>}
-        <button className={onlySkipped ? 'text' : undefined} onClick={() => refresh()}>{settled ? 'Next message' : 'Check again'}</button>
-        {owner && !error && !settled && !onlySkipped && <a href="/app?view=add">Add message</a>}
+        {showSkipped && <button onClick={showSkipped}>Show skipped messages</button>}
+        <button className={showSkipped ? 'text' : undefined} onClick={() => refresh()}>{settled ? 'Next message' : 'Check again'}</button>
+        {owner && !error && !settled && !showSkipped && <a href="/app?view=add">Add message</a>}
       </div>}
     </section>}
     {owner && (!card || settled) && !busy && !error && <ReturnedWork api={api}/>}
   </>
 }
 
-function ReviewCard({ card, disabled, advanced, decide, skip, children }: {
+function ReviewCard({ card, disabled, advanced, decide, skip, showSkipped, children }: {
   card: Card, disabled: boolean, advanced: boolean, decide: (verdict: Verdict) => void,
-  skip: () => void, children: ReactNode,
+  skip: () => void, showSkipped?: () => void, children: ReactNode,
 }) {
   const [returning, setReturning] = useState(false)
   const [note, setNote] = useState('')
@@ -185,5 +191,6 @@ function ReviewCard({ card, disabled, advanced, decide, skip, children }: {
       <p>You’re reviewing the wording only. Lapel can’t send or publish it.</p>
       {!returning && <button className="text" disabled={disabled || locked} onClick={skip}>Skip for now</button>}
     </div>
+    {!returning && showSkipped && <button className="text" disabled={disabled || locked} onClick={showSkipped}>Show skipped messages</button>}
   </>
 }

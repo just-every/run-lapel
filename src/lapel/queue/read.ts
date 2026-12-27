@@ -4,7 +4,7 @@ import { readPage } from './input'
 import { toCard, toReview, transact, type Row, type Statement } from './store'
 import type { Actor, Card, Review } from './types'
 
-/** The oldest cards a person is handed at once; deciding them brings up the next. */
+/** Maximum number of cards handed to a reader at once. */
 const QUEUE_LENGTH = 50
 
 export async function status(db: D1Database, actor: Actor, id: string): Promise<Review> {
@@ -33,10 +33,18 @@ export async function list(db: D1Database, actor: Actor, options?: { state?: Rev
 }
 
 /** The cards waiting for this person, oldest first. */
-export async function pending(db: D1Database, actor: Actor): Promise<Card[]> {
+export async function pending(db: D1Database, actor: Actor, after?: string): Promise<Card[]> {
   const { allowed, sees } = decider(actor)
+  // The last skipped revision must still belong to this reader, but it may
+  // have expired, been decided, withdrawn or replaced since they saw it.
+  const position = after === undefined ? { sql: '', args: [] } : {
+    sql: `AND r.seq > (SELECT r.seq FROM lapel_reviews r WHERE r.id=? AND ${sees.sql})`,
+    args: [after, ...sees.args],
+  }
   const [rows] = await transact(db, allowed, [
-    [`SELECT r.* FROM lapel_reviews r WHERE r.state='pending' AND r.expires_at>? AND ${sees.sql} ORDER BY r.seq LIMIT ?`, Date.now(), ...sees.args, QUEUE_LENGTH],
+    [`SELECT r.* FROM lapel_reviews r WHERE r.state='pending' AND r.expires_at>? ${position.sql}
+      AND ${sees.sql} ORDER BY r.seq LIMIT ?`,
+    Date.now(), ...position.args, ...sees.args, QUEUE_LENGTH],
   ])
   return (rows as Row[]).map(toCard)
 }

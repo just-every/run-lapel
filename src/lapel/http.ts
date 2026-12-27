@@ -53,7 +53,7 @@ export function addReviewRoutes(api: Hono<Worker>) {
   routes.get('/queue', async c => {
     const { name, kind } = c.var.actor
     const [brand, cards] = await Promise.all([
-      business(c.env).publicBrand(), pending(c.env.DB, c.var.actor),
+      business(c.env).publicBrand(), pending(c.env.DB, c.var.actor, c.req.query('after')),
     ])
     return c.json({ me: { name, kind }, company: brand.displayName ?? branding.name, cards })
   })

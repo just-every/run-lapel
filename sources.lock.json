@@ -785,7 +785,7 @@
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "474f9da861067f75a4ced7db505b698f4f5e46d9dc12b5863039c607a07e3da7",
+      "sha256": "c3f7b3ae573ad0c0288b115a39c15c29126055024be3d568d7f0f70537996e98",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
@@ -817,7 +817,7 @@
       "executable": false
     },
     "src/lapel/http.ts": {
-      "sha256": "03b3f148fc936524a96b4ea00b50a457a6b4d5b7203facb749deaae6b7a17f7b",
+      "sha256": "643779d368c30283fb4e39da455198d3f77d1ae394b7554c3a2833be791209d7",
       "executable": false
     },
     "src/lapel/people/errors.ts": {
@@ -857,7 +857,7 @@
       "executable": false
     },
     "src/lapel/queue/read.ts": {
-      "sha256": "d849eac2f8885b85aeb0870cadbb7cf1141f34d9f479a27e4e4171e87f7da264",
+      "sha256": "14527e196af779120e0c5bb107bb5f7002b82204d7baf2410cb6ce69a3433349",
       "executable": false
     },
     "src/lapel/queue/store.ts": {
@@ -2450,6 +2450,10 @@
     },
     "tests/door/people.test.mjs": {
       "sha256": "47051bb77286db45e93952dd20dd3739d2d38a5d2f6c89974be395a9fe073b32",
+      "executable": false
+    },
+    "tests/door/queue.test.mjs": {
+      "sha256": "3b7617374c58d5affbce6fd2d2a1c8ce243e16c40e47066e3c5afef1b091a675",
       "executable": false
     },
     "tests/incremental-typecheck.test.mjs": {
