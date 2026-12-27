@@ -117,7 +117,7 @@
       "executable": false
     },
     "docs/routing.md": {
-      "sha256": "0a6b8b8e7d6fdf11c510296ae48b684bc54d7af80f69c52203beeaf9d8acee40",
+      "sha256": "497f5f0757e9baf013da2ee66cac5668c677f11f65138c694a792f7288c64a95",
       "executable": false
     },
     "edition.json": {
@@ -253,7 +253,7 @@
       "executable": false
     },
     "ONBOARDING.md": {
-      "sha256": "0171ea584a80bd048cee9bab1572c1968e171446ea11b5baf53df5580652e077",
+      "sha256": "da5a77ec0ed448f815d1a6cbd9158d90747c5f3d046abd4bf8fac1d34cf04a4d",
       "executable": false
     },
     "OPERATIONS.json": {
@@ -757,7 +757,7 @@
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "2f4fa627831c3dd97a85d1ddc1136ae9d531fb764800b2694f27656d0a4ef540",
+      "sha256": "1cd31140e704b04f0736d5087a3e6f2ab386490a7ba1aea09508eca9f6b80b7f",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
@@ -777,7 +777,7 @@
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
-      "sha256": "6094740ed31bd228f66e7d25cc8d0b4eb4f7b8834b328ce84207b5303dd0b9d5",
+      "sha256": "5159a2646653b6420d1f7cc980dced8f5e467657d3d0575d408d1ca2ac1f112f",
       "executable": false
     },
     "src/lapel/app/Sharing.tsx": {
@@ -797,7 +797,7 @@
       "executable": false
     },
     "src/lapel/door/tools.ts": {
-      "sha256": "073edd8baaa4201014f2c719ec8d5fc495afaa79f880946855c6f803afaf8d77",
+      "sha256": "4075f23fb7204926bf3526eb55333b7ac25549e6dfd0d91b3eb295dcb9fecb56",
       "executable": false
     },
     "src/lapel/door/write.ts": {
@@ -813,11 +813,15 @@
       "executable": false
     },
     "src/lapel/people/grants.ts": {
-      "sha256": "2b011b88fd369a6024429db0bea764d2f13ce62deaa5d4867a381385c5bc1450",
+      "sha256": "a9d65fc8940e02a921f827ebf891fbe4ed378575111c744b4c95e945d373d89c",
       "executable": false
     },
     "src/lapel/people/index.ts": {
       "sha256": "f43aa75405357fd48be48ab61c6535bb1ce8031fb6e32debb95df0ea36372318",
+      "executable": false
+    },
+    "src/lapel/people/number.ts": {
+      "sha256": "7e662df1366fd46c3ee3073129da435b1bcfffcd1a1b6f2404d5460276cae84e",
       "executable": false
     },
     "src/lapel/queue/access.ts": {
@@ -2385,7 +2389,7 @@
       "executable": false
     },
     "src/site/guides/agents.md": {
-      "sha256": "10cca2305fba3856f56a92de117c1078cd0bd1f6bf7e324c7a1c2f78116d02b4",
+      "sha256": "efb986431c0a6f03980550d87b5ffea0c9e2e02addb55e7f8565c18aacd087a9",
       "executable": false
     },
     "src/site/guides/first-review.md": {
@@ -2397,11 +2401,11 @@
       "executable": false
     },
     "src/site/guides/reviewers.md": {
-      "sha256": "5188c0346e5b111b2f267069c7abc8b30c14e34d0e0648b3e7e8626aa3895cf6",
+      "sha256": "8dccb67888e455c38a8525ab3b5349164875ec23ccb2ade3470a1a6b15a53d13",
       "executable": false
     },
     "src/site/guides/submit.md": {
-      "sha256": "ba24d521531c814ac2169999ebd701a1ae3d0ba037bf7a79def96b6cae90ea76",
+      "sha256": "05e84a972bc4ddb45d8c8b116586de59682ae1bd71b7af1758d75966d5bb628f",
       "executable": false
     },
     "src/site/home.ts": {

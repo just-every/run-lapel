@@ -1,5 +1,7 @@
 import { defineTool, ToolRefusal, type ClassAndFacts, type ToolContext } from '../../modules/agent-door'
 import { list, outcome, QueueError, status, submit, withdraw, type Actor, type DraftInput, type Outcome, type Review } from '../queue'
+import { people } from '../people/grants'
+import { reviewerNumber } from '../people/number'
 import * as schema from './schema'
 
 const clauses = ['LAPEL-AGENT-001']
@@ -45,10 +47,26 @@ function checkSharing({ sharing, reviewerGrant }: Record<string, unknown>) {
   }
 }
 
-function audience({ sharing, reviewerGrant }: Record<string, unknown>): string {
-  switch (sharing) {
+/** The number the owner's list shows beside the chosen reviewer, never the reference itself. Without one active
+ * match the owner could not tell who would read this, so a new revision is refused before anyone is asked. A
+ * revision already here shares nothing new: the queue returns its receipt or refuses the change. */
+async function chosenReviewer(db: D1Database, args: Record<string, unknown>): Promise<string> {
+  const grant = String(args.reviewerGrant)
+  const reviewer = (await people(db)).find(person => person.reviewerGrant === grant)
+  if (reviewer?.reviewerNumber) return reviewer.reviewerNumber
+  if (!await db.prepare('SELECT 1 FROM lapel_reviews WHERE source=? AND source_id=? AND revision=?')
+    .bind(args.source, args.sourceId, args.revision).first()) {
+    throw new ToolRefusal('invalid_arguments', reviewer
+      ? 'The owner cannot tell this reviewer from another by number, so nothing was shared. Ask the owner to remove this reviewer and invite them again, or choose owner only.'
+      : 'The named reviewer is not active under this reference, so nothing was shared. Ask the owner for a current reviewer, or choose owner only.', { field: 'reviewerGrant' })
+  }
+  return reviewerNumber(grant)
+}
+
+async function audience(db: D1Database, args: Record<string, unknown>): Promise<string> {
+  switch (args.sharing) {
     case 'owner': return 'Owner only'
-    case 'named': return 'Owner and one named reviewer • ' + reviewerGrant
+    case 'named': return 'Owner and reviewer ' + await chosenReviewer(db, args) + ' · Check this number in Lapel under Reviewers'
     case 'reviewers': return 'Owner and currently active invited reviewers'
     default: throw new ToolRefusal('invalid_arguments', 'Unknown sharing choice.', { field: 'sharing' })
   }
@@ -68,14 +86,14 @@ export const tools = [
       checkSharing(args)
       return sensitive.classify(args, ctx)
     },
-    summary(args) {
+    async summary(args, ctx) {
       return {
         target: { name: 'Tone review for ' + args.venue },
         text: String(args.body),
         items: [
           'Channel ' + args.channel, 'Audience and situation • ' + args.context,
           ...(args.subject ? ['Subject • ' + args.subject] : []),
-          audience(args),
+          await audience(ctx.db, args),
           'Revision ' + args.revision, ...(args.previousId ? ['Replaces ' + args.previousId] : []),
           args.expiresAt ? 'Expires at Unix millisecond ' + args.expiresAt : 'Expires in 72 hours',
         ],

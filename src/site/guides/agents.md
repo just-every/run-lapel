@@ -18,17 +18,17 @@ Save the returned review ID with the original draft. An identical retry with the
 
 ## Share with a reviewer
 
-The owner can let you share certain messages with one reviewer. They give you that person’s private reference from Lapel. Set `sharing` to `named` and supply it as `reviewerGrant`. You don’t need the person’s name or email address. The reference identifies the reader and gives no access.
+The owner can let you share certain messages with one reviewer. They give you that person’s private reference from Lapel. Set `sharing` to `named` and supply it as `reviewerGrant`. Use the private reference alone to name the reviewer and keep their name and email out of the call. If a request is held, the owner uses its reviewer number to check the choice in Manage → Reviewers.
 
-Use `reviewers` only when the owner has chosen to share with everyone active at the time. The owner can always answer.
+Use `reviewers` only when the owner has chosen to share with everyone active at the time. The owner can always answer, so the sharing choice does not tell you who decided.
 
-A reference stops working when the person’s access ends, and rejoining gives them a new one. If Lapel refuses it, nothing is stored. Ask the owner for a current reference or another choice. Don’t switch to a wider group or a different person yourself. For a draft shared under the old reference, submit a new revision with the current one.
+A reference stops working when the person’s access ends, and rejoining gives them a new one. If Lapel refuses a new revision, the earlier version stays as it was. Ask the owner for a current reference or another choice. Don’t switch to a wider group or a different person yourself. For a draft shared under the old reference, submit a new revision with the current one.
 
 ## Read the current decision
 
 Call `lapel.status` with the review’s `id`. Immediately before use, check the current state, exact wording, audience, sharing choice, revision and expiry against the source. A recorded approval on an expired, withdrawn or superseded draft no longer applies.
 
-Reviews expire after 72 hours by default. To choose an expiry, supply `expiresAt` in Unix milliseconds. A returned message needs rewording and a new review. Use `lapel.withdraw` with the ID to take a revision out of consideration.
+Reviews expire after 72 hours by default. To choose an expiry, supply `expiresAt` in Unix milliseconds. A returned message needs rewording and a new review. If changing the audience or sharing must end access to the earlier draft first, use `lapel.withdraw` with its ID through the authorized originating route. Check its current status before submitting the new revision. Removing a reviewer does not withdraw the draft or invalidate an earlier approval.
 
 ## Keep the record straight
 

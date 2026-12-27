@@ -52,7 +52,11 @@ export function Reviewers({ api }: { api: Api }) {
         {problem && <p role="alert">{problem}</p>}
       </form>
       {receipt && <Invitation result={receipt}/>}
-      <p className="meta">Reviewers can only read messages shared with them while they’re active.</p>
+      <div className="meta">
+        <p>Reviewers can only read messages shared with them while they’re active.</p>
+        {value?.people.some(person => person.status === 'active' && person.reviewerNumber) &&
+          <p className="hint">If a request on hold shows a reviewer number, match it in full to one person here. Check their email before approving.</p>}
+      </div>
       {notice && <p role="status">{notice}</p>}
       {error ? <>
         <p role="alert">{error}</p><button onClick={refresh}>Reload reviewers</button>
@@ -112,6 +116,8 @@ function Reviewer({ api, person, onRemoved }: { api: Api, person: Person, onRemo
       </div>
       {!confirm && <button className="text" onClick={() => setConfirm(true)}>{action}</button>}
     </div>
+    {person.status === 'active' && person.reviewerNumber &&
+      <p className="reviewer-number">Reviewer <bdi dir="ltr">{person.reviewerNumber}</bdi></p>}
     {!invited && !confirm && person.reviewerGrant &&
       <AgentReference key={person.reviewerGrant} reference={person.reviewerGrant}/>}
     {confirm && <div className="stack">
@@ -138,7 +144,7 @@ function AgentReference({ reference }: { reference: string }) {
   return <details className="reference" onToggle={() => setNotice('')}>
     <summary>Reference for your agent</summary>
     <div className="feedback">
-      <p>Give your agent this private reference to choose this reviewer without their email. It expires when access ends.</p>
+      <p>Give your agent the private reference below to choose this reviewer. It expires when access ends.</p>
       <code>{reference}</code>
       <div className="buttons">
         <button className="text" onClick={copy}>Copy reference</button>

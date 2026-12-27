@@ -149,6 +149,8 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .readers label:has(:checked) { background: var(--tint); }
 .lapel-app .readers input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .lapel-app .readers span { display: block; direction: ltr; }
+.lapel-app .reviewer-number { margin-top: 6px; font-size: 15px; color: var(--rer-muted); }
+.lapel-app .reviewer-number bdi { color: var(--rer-text); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .lapel-app .entry .reference summary { display: inline-flex; align-items: center; gap: 9px; padding: 10px 0; font-size: 15px; }
 .lapel-app .entry .reference summary::after { position: static; }
 .lapel-app .reference code { display: block; font-size: 15px; margin-top: 8px; user-select: all; }

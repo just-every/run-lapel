@@ -18,4 +18,6 @@ A later invitation won’t expose earlier drafts. If the reviewer you want has l
 
 Under Manage, open History to see the review status or withdraw a message that no longer needs a decision. Withdrawal can’t recall anything already sent.
 
-A rewrite, or a change of audience or reader, needs a fresh review. For messages you added here, choose Revise message in History. Otherwise, make the change in the tool that submitted the draft. Only rely on a decision for the exact words and situation the reader saw.
+A rewrite, or a change of audience or reader, needs a fresh review. If the earlier draft must come out of the queue first, withdraw it and check its status before submitting the new draft. A refused rewrite leaves the earlier version as it was.
+
+For messages you added here, choose Revise message in History while that action is available. After withdrawing one, use Manage → Add message to start again. For messages from another tool, use its authorized route to withdraw, check and submit. Only rely on a decision for the exact words and situation the reader saw.

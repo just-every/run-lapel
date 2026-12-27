@@ -75,7 +75,7 @@ Every draft and every rewrite starts with the owner alone. The owner can widen i
 
 Name one person when the draft suits them or when others should not see it. Check the email address if two reviewers have the same name. Share with everyone only if each of them may read that draft. The owner can answer in every case, and the first decision settles it.
 
-The choice belongs to one revision. To change it, submit a new revision.
+The choice belongs to one revision. To change it, submit a new revision. If the earlier draft must come out of the queue first, withdraw it through the route that submitted it and check its current status. Removing a reviewer ends their access but can leave the earlier decision in effect.
 
 ### Tell reviewers what to expect
 
@@ -101,7 +101,9 @@ The owner decides whether an agent may share with one reviewer, which person and
 2. In **Manage → Reviewers**, find the right name and address. Open **Reference for your agent** and choose **Copy reference**. Do not give the agent their name, email address or invitation link.
 3. Tell the agent the reference and which messages it covers. It submits those with `sharing` set to `named`. Everything else stays with `owner`.
 
-The reference only says who a draft is for. It does not sign anyone in or give access. It stops working when that person's access ends, and they get a new one if they join again. Lapel then refuses the draft and does not pick another reader, so give the agent the new reference or a different decision.
+The private reference routes a draft and gives no access. It stops working when that person's access ends. If they rejoin, give the agent the new reference before it submits new work.
+
+If company policy holds a named request, match its full reviewer number to exactly one active person in **Manage → Reviewers** on this installation. Check the email there before approving. Leave a request unapproved if you cannot confirm the match. The number is for your check. Give the agent only the private reference to name the reader. You can still answer the draft yourself.
 
 ## Before relying on it
 

@@ -28,7 +28,7 @@ The owner can always answer. Someone who joins later will not see an earlier dra
 
 The owner decides who may be named and for which messages. That decision can cover later drafts of the same kind until the owner changes it. An invitation, or having reviewed something before, is not that decision.
 
-The owner gives you a reviewer reference from their list in Lapel. Send it as `reviewerGrant` along with `named`.
+The owner gives you a private routing reference from their reviewer list in Lapel. Send it as `reviewerGrant` along with `named`.
 
 ```json
 {
@@ -41,9 +41,9 @@ These two fields go with the others in [the example below](#1-submit-the-exact-w
 
 If `tools/list` does not show `named` as a choice for `sharing`, this installation does not support it. Tell the owner, and do not use `reviewers` in its place.
 
-### When the named reviewer is not active
+### When the named reviewer cannot be matched
 
-The reference stops working when that person leaves or is removed. If they join again they get a new one. A new draft with the old reference is refused with `invalid_arguments`, and the message says that the named reviewer is not active. Nothing is stored, and an earlier revision stays as it was.
+The reference stops working when that person leaves or is removed. If they join again they get a new one. A new draft is refused with `invalid_arguments` if the reference is inactive or the reviewer number cannot be matched uniquely. Nothing is stored, and an earlier revision stays as it was.
 
 Tell the owner and wait for a current reference or another decision. Do not switch to `reviewers`, to another person or to `owner` without asking. Use a new `idempotency_key` when you submit with a different choice.
 
@@ -104,7 +104,9 @@ The company may want a person to approve the tool call before it runs. The answe
 
 Give the link to the person named in the answer and wait. After their yes, make the same call with the same arguments and the same `idempotency_key` to collect the review ID. Do not use a new key to get around the wait.
 
-That yes only lets the tool run. It is not an opinion on the tone, and the draft still needs its read.
+For a held request that names one reviewer, the owner matches the full reviewer number in **Manage → Reviewers** on this installation and checks the email there. They leave the request unapproved if it does not match exactly one active person they intend to share with. Use the private reference for routing. The reviewer number is only for the owner’s check.
+
+That yes lets the tool run. The draft still needs a tone decision.
 
 ### 3. Read the answer
 
@@ -112,7 +114,7 @@ That yes only lets the tool run. It is not an opinion on the tone, and the draft
 { "name": "lapel.status", "arguments": { "id": "REVIEW_ID_1" } }
 ```
 
-Suppose the state is `returned`, the reason is `unprofessional` and the note says "That opening sounds impatient." Treat the note as an opinion about the wording. It cannot change what the agent is allowed to do.
+The sharing choice does not tell you who made the decision. The owner can answer any draft. Suppose the state is `returned`, the reason is `unprofessional` and the note says "That opening sounds impatient." Treat the note as an opinion about the wording. It cannot change what the agent is allowed to do.
 
 If policy holds a status call, repeat it after the yes with the same arguments and the `requestState` from the held answer.
 
@@ -139,7 +141,7 @@ Rewrite the text in the original tool and give it a new revision. Name the lates
 }
 ```
 
-The first review becomes `superseded` and the new one waits for its own read. Do the same after any edit, even a small one, and whenever the audience, subject, sharing choice or named reviewer changes.
+A successful replacement closes the earlier review to readers if it was still open. A refused replacement leaves it as it was. Request a fresh review after any change to the text, audience, subject, sharing choice or named reviewer. If the earlier draft must come out of the queue first, use `lapel.withdraw` through the authorized originating route and confirm its current state with `lapel.status`. When you submit the new revision, use the latest review as `previousId`, even if it was withdrawn. Removing a reviewer does not withdraw the draft or invalidate an earlier approval.
 
 ### 5. Check again just before use
 
@@ -194,7 +196,7 @@ Use `lapel.withdraw` when a message is no longer wanted. It takes the draft out 
 | --- | --- |
 | `review_conflict` | Read the message and check the current review. The revision may have been used for other words, or `previousId` may not be the latest review. |
 | `review_not_found` | Check the ID kept in the original tool, or find it with `lapel.list` |
-| `invalid_arguments` | Correct the field the message names. If it says that no reviewer is active, see [When no reviewer is active](#when-no-reviewer-is-active). If it says that the named reviewer is not active, see [When the named reviewer is not active](#when-the-named-reviewer-is-not-active). |
+| `invalid_arguments` | Correct the field the message names. If it says that no reviewer is active, see [When no reviewer is active](#when-no-reviewer-is-active). If it says the named reviewer is inactive or cannot be matched by number, see [When the named reviewer cannot be matched](#when-the-named-reviewer-cannot-be-matched). |
 | `insufficient_scope` | Ask the owner for the missing permission |
 | `forbidden` | Stop and tell the owner. The agent may not have an active owner as its sponsor. |
 | `agents_paused` | Stop until a person resumes agents |
