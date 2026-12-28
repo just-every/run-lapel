@@ -1,6 +1,9 @@
 // Run after rer build with node --test tests/door/people.test.mjs.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { runnerImport } from 'vite'
 import { installation } from './installation.mjs'
 
 const ok = async response => {
@@ -111,6 +114,49 @@ test('An invited reader returns a shared draft, approves its rewrite, and the ow
     [first, 'superseded', 'return', 'Robin', undefined],
   ])
   assert.deepEqual(ids(await queue(owner)), [own])
+})
+
+test('An owner can pick an older return by its ending and audience and revise just that post', async t => {
+  const { owner, add } = await workspace(t)
+  const { module: { recentReturns, ReturnedWork } } = await runnerImport('./src/lapel/app/History.tsx', { configFile: false })
+  async function feedback() {
+    const { reviews } = await ok(await owner.get(recentReturns))
+    return renderToStaticMarkup(createElement(ReturnedWork, { reviews, compact: true, error: '' }))
+  }
+  const targets = html => Array.from(html.matchAll(/href="\/app\?view=add&amp;previous=([^"]+)"/g), ([, id]) => id)
+  const submit = async fields => (await ok(await owner.post('/api/reviews', {
+    source: 'lapel', revision: '1', channel: 'post', venue: 'Pond club', context: 'New sailors', sharing: 'owner', ...fields,
+  }))).review
+  const opening = 'Join us at the paper boat festival for a quiet afternoon on the pond. ' +
+    'We have plenty of folding paper, a covered bench and a long runway. '
+  const west = await submit({ sourceId: 'west', body: opening + 'Only experts at the west dock.' })
+  const east = await submit({ sourceId: 'east', body: opening + 'Beginners stay off the east pier.' })
+  // The same words can be returned for one audience and still wait on another's rewrite.
+  const veterans = await submit({ sourceId: 'veterans', body: west.body, context: 'Sailors racing since the first regatta' })
+  const waiting = await add('festival', 'owner')
+  const verdict = { choice: 'return', reason: 'unprofessional' }
+  await ok(await decide(owner, east.id, { ...verdict, note: 'Sounds unfriendly.' }))
+  await ok(await decide(owner, veterans.id, { ...verdict, note: 'Skip the boast.' }))
+  await ok(await decide(owner, west.id, { ...verdict, note: 'Include new visitors.' }))
+
+  // The last post returned was submitted first. Find it without opening an editor.
+  const choices = [...(await feedback()).matchAll(/<summary>(.*?)<\/summary>(.*?)<\/details>/gs)]
+  assert.equal(choices.length, 3)
+  assert.ok(choices.some(([, summary]) => summary.includes('east pier')))
+  const matching = choices.filter(([, summary]) => summary.includes('west dock') && summary.includes(west.context))
+  assert.equal(matching.length, 1)
+  const [[, , panel]] = matching
+  assert.ok(panel.includes(west.body) && panel.includes('Include new visitors.'))
+  assert.ok(!panel.includes('Sounds unfriendly.') && !panel.includes('Skip the boast.'))
+  const links = targets(panel)
+  assert.deepEqual(links, [west.id])
+  const rewrite = await submit({
+    sourceId: west.sourceId, previousId: links[0], revision: '2', body: opening + 'Everyone is welcome at the west dock.',
+  })
+  assert.equal(rewrite.state, 'pending')
+  assert.equal(rewrite.decision, undefined)
+  assert.deepEqual(ids(await queue(owner)), [waiting.id, rewrite.id])
+  assert.deepEqual(targets(await feedback()), [veterans.id, east.id])
 })
 
 test('Readers see only drafts shared while they are active, and leaving or removal ends their access', async t => {

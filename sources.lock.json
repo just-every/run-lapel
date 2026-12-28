@@ -401,7 +401,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "92da22c4f480c070cac7827f65df517e5f63eac08725c57b668d5d7b9834ec7c",
+      "sha256": "7ce5748506ef6f2ef58d071a4a6de168f958a055611c9f03c63f649adea1cc86",
       "executable": false
     },
     "RELEASE.json": {
@@ -769,11 +769,11 @@
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "8bd664db7272c6789aaee09a6385860c5d930496962d9b03aaedb98b4e802276",
+      "sha256": "51914c6ec131aa31f72a174fde9f83eedac50ff989e9f0c513d683e2613810e5",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
-      "sha256": "3c634f36059606858c69206d49118ad9439dc3aa5f73472b948993467b852297",
+      "sha256": "ac967298147aab9e8db0bb864412da6bc7c97ebb6007a36f88d41d691be04bf9",
       "executable": false
     },
     "src/lapel/app/index.tsx": {
@@ -781,11 +781,11 @@
       "executable": false
     },
     "src/lapel/app/Message.tsx": {
-      "sha256": "b8b54adaba78863483c16724da340278b5bc6bdefeb63324938840bc8c2c449d",
+      "sha256": "fcf9242e5b1b436f35c72452c6dad0649264a1e8c5c0f31c40c3a12ce0fb5c73",
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "7465f3e7f51e577e67d03997738aa35222d01e2e4bc4f5dc28c155387f38a974",
+      "sha256": "744e6b9f951c963b8613635fa7fbb720c24a32443eff6fe34cdda053ba610ee5",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
@@ -2409,7 +2409,7 @@
       "executable": false
     },
     "src/site/guides/first-review.md": {
-      "sha256": "3049d180a30c4ab42481bd1779764423b64b288761255bb3666a159c06166606",
+      "sha256": "9af7da5659552e21d3040fbeefdb73681cbadf154682ca766658ef02464608fe",
       "executable": false
     },
     "src/site/guides/getting-started.md": {
@@ -2453,7 +2453,7 @@
       "executable": false
     },
     "tests/door/people.test.mjs": {
-      "sha256": "47051bb77286db45e93952dd20dd3739d2d38a5d2f6c89974be395a9fe073b32",
+      "sha256": "eead11a2378666100ac5097da84d11e22172ff9ed01b80c1b72ebbbb2ba40cce",
       "executable": false
     },
     "tests/door/queue.test.mjs": {

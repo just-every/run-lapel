@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card, Reason, Review, Verdict } from '../queue/types'
 import { failure, RequestError, useOnRefocus, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
-import { ReturnedWork, SettledReview } from './History'
+import { recentReturns, ReturnedWork, SettledReview } from './History'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
 type Props = { api: Api, initial: Card[], owner: boolean }
@@ -21,7 +21,7 @@ export function Reader({ api, initial, owner }: Props) {
   const [uncertain, setUncertain] = useState(false)
   const [settled, setSettled] = useState('')
   const start = useRef<HTMLHeadingElement>(null)
-  const returns = useRead<{ reviews: Review[] }>(api, owner && !settled ? '/api/reviews?state=returned&limit=1' : null)
+  const returns = useRead<{ reviews: Review[] }>(api, owner && !settled ? recentReturns : null)
   // A tap or a newer refocus supersedes an outstanding background read.
   const check = useRef(0)
 
@@ -139,7 +139,7 @@ export function Reader({ api, initial, owner }: Props) {
   const reading = !!card && !settled
   // Close the disclosure when advancing, even when the same return is still waiting.
   const returnedWork = owner && <div aria-live="polite">
-    <ReturnedWork key={card?.id} review={returns.value?.reviews[0]} error={returns.error} compact={reading}/>
+    <ReturnedWork key={card?.id} reviews={returns.value?.reviews} error={returns.error} compact={reading}/>
   </div>
   return <>
     <h1 tabIndex={-1} ref={start}>Check the tone</h1>
@@ -233,19 +233,19 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
       <div className="actions" ref={actions}>
         {returning ? <>
           <div className="row">
-            <h3 tabIndex={-1}>Choose a reason to return it</h3>
+            <h3 tabIndex={-1}>Return for edits</h3>
             <button className="text" disabled={disabled} onClick={toggle}>Cancel</button>
           </div>
           <label htmlFor="note">{uncertain ? 'Your attempted note' : <>Note for the writer <span>(optional)</span></>}</label>
           <textarea id="note" rows={2} maxLength={500} autoComplete="off" value={note} onChange={e => setNote(e.target.value)}
             readOnly={uncertain} disabled={disabled && !uncertain}/>
           <div className="buttons reasons">
-            <button disabled={disabled} onClick={() => sendBack('unprofessional')}>Unprofessional</button>
-            <button disabled={disabled} onClick={() => sendBack('offensive')}>Offensive</button>
+            <button disabled={disabled} onClick={() => sendBack('unprofessional')}>Return as unprofessional</button>
+            <button disabled={disabled} onClick={() => sendBack('offensive')}>Return as offensive</button>
           </div>
         </> : <div className="buttons">
-          <button className="primary" disabled={disabled || locked} onClick={() => decide({ choice: 'approve' })}>Approve tone</button>
-          <button ref={returnButton} disabled={disabled || locked} onClick={toggle}>Return</button>
+          <button disabled={disabled || locked} onClick={() => decide({ choice: 'approve' })}>Approve tone</button>
+          <button ref={returnButton} disabled={disabled || locked} onClick={toggle}>Return…</button>
         </div>}
         {children}
       </div>

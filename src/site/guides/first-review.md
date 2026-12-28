@@ -12,7 +12,7 @@ Picture a newcomer asking what to bring to class. “As we already explained, br
 
 ## Give your opinion
 
-If the words work for this audience, tap Approve tone. For a rewrite, tap Return. You can leave a note for the writer before you tap Unprofessional or Offensive to send it back.
+If the words work for this audience, tap Approve tone. For a rewrite, tap Return. You can leave a note for the writer before you choose to return it as unprofessional or offensive.
 
 If you’re unsure, tap Skip for now. The message stays open and you can read the next one. Choose Show skipped messages when you want to come back.
 

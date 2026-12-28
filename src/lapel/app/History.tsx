@@ -27,10 +27,29 @@ function ReviewId({ review }: { review: Review }) {
   return <>Review ID · <bdi>{review.id}</bdi></>
 }
 
-function excerpt(text: string) {
-  // A visual ellipsis alone would leave the entire post in the live region.
-  const characters = Array.from(text)
-  return characters.length > 120 ? characters.slice(0, 120).join('') + '…' : text
+function excerpt(text: string, bothEnds = false) {
+  // Keep previews short in the live region, but distinguish revisions with the same opening.
+  const preview = bothEnds ? text.trim().replace(/\s+/g, ' ') : text
+  const characters = Array.from(preview)
+  if (characters.length <= 120) return preview
+  if (!bothEnds) return characters.slice(0, 120).join('') + '…'
+  const start = characters.slice(0, 60).join('').replace(/\s+\S*$/, '')
+  const end = characters.slice(-60).join('').replace(/^\S*\s+/, '')
+  return start + ' … ' + end
+}
+
+function Summary({ review }: { review: Review }) {
+  return <summary>
+    <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
+    <span className="meta">
+      {channelNames[review.channel]} · {dateTime(review.createdAt)}
+      {review.decision && <> · Reviewed by <bdi>{review.decision.by}</bdi></>}
+    </span>
+    <Origin review={review}/>
+    <span className="meta preview wrap" dir="auto">{excerpt(review.context, true)}</span>
+    {review.subject && <span className="preview" dir="auto">{excerpt(review.subject)}</span>}
+    <span className="preview wrap" dir="auto">{excerpt(review.body, true)}</span>
+  </summary>
 }
 
 function Decision({ decision }: { decision: Review['decision'] }) {
@@ -40,20 +59,23 @@ function Decision({ decision }: { decision: Review['decision'] }) {
   </p>
 }
 
-const allReturns = <a href="/app?view=history&state=returned">View returned messages</a>
+export const recentReturns = '/api/reviews?state=returned&limit=3'
+const allReturns = <a href="/app?view=history&state=returned">View all returned messages</a>
 
-function Feedback({ review }: { review: Review }) {
+function Feedback({ review, inList = false }: { review: Review, inList?: boolean }) {
   return <>
-    <div>
+    {!inList && <div>
       <p className="meta"><bdi>{review.venue}</bdi> · {channelNames[review.channel]} · {labels[review.state]}</p>
       {review.subject && <h3 dir="auto">{excerpt(review.subject)}</h3>}
-      <p dir="auto">{excerpt(review.body)}</p>
-      {review.source === 'lapel' ? <p className="meta"><ReviewId review={review}/></p> : <Origin review={review}/>}
-    </div>
+      <p dir="auto">{excerpt(review.body, review.state === 'returned')}</p>
+      <Origin review={review}/>
+    </div>}
+    {review.source === 'lapel' && <p className="meta"><ReviewId review={review}/></p>}
     <Decision decision={review.decision}/>
+    {inList && <Message card={review}/>}
     {review.state === 'returned' && <>
       {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
-      <div className="buttons"><Revise review={review}/>{allReturns}</div>
+      <div className="buttons"><Revise review={review}/>{!inList && allReturns}</div>
     </>}
   </>
 }
@@ -68,15 +90,22 @@ export function SettledReview({ api, id }: { api: Api, id: string }) {
   </section>
 }
 
-export function ReturnedWork({ review, error, compact }: { review?: Review, error: string, compact: boolean }) {
+export function ReturnedWork({ reviews, error, compact }: { reviews?: Review[], error: string, compact: boolean }) {
   if (error) return <p className="aside">Couldn’t check for returns. {allReturns}</p>
-  if (!review) return null
+  if (!reviews?.length) return null
+  const multiple = reviews.length > 1
   const feedback = <>
     {!compact && <h2>Returned for revision</h2>}
-    <Feedback review={review}/>
+    {multiple ? <>
+      {reviews.map(review => <details key={review.id} className="entry" name="feedback">
+        <Summary review={review}/>
+        <div className="record stack"><Feedback review={review} inList/></div>
+      </details>)}
+      <div className="buttons">{allReturns}</div>
+    </> : <Feedback review={reviews[0]}/>}
   </>
-  return compact ? <details key={review.id} className="returned">
-    <summary className="row">Feedback on a returned message</summary>
+  return compact ? <details key={multiple ? 'list' : reviews[0].id} className="returned">
+    <summary className="row">{multiple ? 'Feedback on returned messages' : 'Feedback on a returned message'}</summary>
     <div className="inset stack">{feedback}</div>
   </details> : <section className="returned paper inset stack">{feedback}</section>
 }
@@ -120,16 +149,7 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
     {error ? <p role="alert">{error}</p> : !reviews ? <p role="status">Opening history…</p> :
       !reviews.length ? <p>No messages here.</p> :
       reviews.map(review => <details key={review.id} className="entry">
-        <summary>
-          <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
-          <span className="meta">
-            {channelNames[review.channel]} · {dateTime(review.createdAt)}
-            {review.decision && <> · Reviewed by <bdi>{review.decision.by}</bdi></>}
-          </span>
-          <Origin review={review}/>
-          {review.subject && <span className="preview" dir="auto">{excerpt(review.subject)}</span>}
-          <span className="preview" dir="auto">{excerpt(review.body)}</span>
-        </summary>
+        <Summary review={review}/>
         <RecordView api={api} review={review} refresh={refresh} active={active}/>
       </details>)}
     <div className="buttons">

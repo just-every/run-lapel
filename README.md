@@ -29,11 +29,11 @@ If someone else decided while you were writing, copy any unfinished note you wan
 
 ## Find a returned message
 
-As the owner, open **Feedback on a returned message** above the next draft. You can read the note without leaving the review you’re writing. If the queue is empty, the note is already visible.
+As the owner, open the feedback above the next draft. If the queue is empty, the feedback is already visible. With several returns, **Feedback on returned messages** shows up to three, newest submission first. Compare the audiences, openings and endings, then expand one to read the full message and its note without leaving your review.
 
 If you follow a link while writing a return note or editing a message, Lapel asks before discarding your work. Choose Cancel to keep writing. Finish before closing the tab or switching apps. Browsers can suppress warnings, especially on phones. Lapel does not save unfinished text.
 
-Choose **View returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review.
+Choose **View all returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review.
 
 **History** shows each revision and its decision. You can withdraw a message there.
 
