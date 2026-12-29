@@ -6,9 +6,25 @@ import { test } from 'node:test'
 import { chromium, expect } from '@playwright/test'
 import { installation } from './installation.mjs'
 
+const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+
+async function readerFixture(t, displayName) {
+  const servers = []
+  // After hooks run in order. Drain browser requests before the Worker closes.
+  t.after(() => Promise.all(servers.map(server => server[Symbol.asyncDispose]())))
+  const { ownerGet, ownerPost, accept } = await installation(t)
+  const invitation = await ownerPost('/api/reviewers', { displayName, email: displayName.toLowerCase() + '@example.invalid' })
+  const reader = await accept((await invitation.json()).inviteUrl)
+  return {
+    ownerGet, ownerPost,
+    openReader: (options, launch) => openPage(t, servers, reader, options, launch),
+    openOwner: () => openPage(t, servers, { get: ownerGet, post: ownerPost }),
+  }
+}
+
 // Forward the browser's document, assets and requests to the installed Worker.
 // The disposable reader's session stays with the fixture.
-async function openReader(t, reader, options = {}) {
+async function openPage(t, servers, reader, options = {}, launch = {}) {
   const server = createServer(async (request, response) => {
     const result = request.method === 'POST'
       ? await reader.post(request.url, await json(request))
@@ -18,18 +34,17 @@ async function openReader(t, reader, options = {}) {
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  t.after(() => server.close())
-  const browser = await chromium.launch()
+  servers.push(server)
+  const browser = await chromium.launch(launch)
   t.after(() => browser.close())
-  const page = await browser.newPage(options)
+  const context = await browser.newContext(options)
+  const page = await context.newPage()
   await page.goto('http://127.0.0.1:' + server.address().port + '/app')
   return page
 }
 
 test('Matching messages keep distinct places through a skip, a break and a return to the writer', async t => {
-  const { ownerGet, ownerPost, accept } = await installation(t)
-  const invitation = await ownerPost('/api/reviewers', { displayName: 'Brook', email: 'brook@example.invalid' })
-  const reader = await accept((await invitation.json()).inviteUrl)
+  const { ownerGet, ownerPost, openReader, openOwner } = await readerFixture(t, 'Brook')
   const picnic = 'Visitors to the club picnic.'
   const friends = 'Friends finishing a volunteer shift.'
   const family = 'A family cancelling after a loss.'
@@ -49,7 +64,7 @@ test('Matching messages keep distinct places through a skip, a break and a retur
   await add({ ...email, context: family })
   await add(post)
 
-  const page = await openReader(t, reader, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const page = await openReader(phone)
   const heading = page.getByRole('heading', { level: 1 })
   const tap = name => page.getByRole('button', { name, exact: true }).tap()
   const note = page.getByRole('textbox', { name: /Note for the writer/ })
@@ -86,7 +101,7 @@ test('Matching messages keep distinct places through a skip, a break and a retur
   await tap('Show skipped messages')
   await current(2, picnic)
 
-  const owner = await openReader(t, { get: ownerGet, post: ownerPost })
+  const owner = await openOwner()
   await owner.getByText('Feedback on a returned message').click()
   const receipt = owner.locator('.returned')
   for (const detail of [family, ids[3], 'unprofessional', feedback]) await expect(receipt).toContainText(detail)
@@ -139,10 +154,64 @@ test('Matching messages keep distinct places through a skip, a break and a retur
   await expect(page).toHaveURL(/\/signin$/)
 })
 
+test('A phone reader can resume mid-note or leave focus on Cancel across a tab switch', async t => {
+  const { ownerPost, openReader } = await readerFixture(t, 'Ash')
+  const result = await ownerPost('/api/reviews', {
+    source: 'lapel', sourceId: 'class', revision: '1', sharing: 'reviewers', channel: 'post',
+    venue: 'Acorn club', context: 'New members nervous about their first class.', body: 'Try to keep up!',
+  })
+  assert.equal(result.status, 200)
+  const { review } = await result.json()
+
+  // The headless shell keeps every page focused. Use Chromium's real tabs and
+  // turn off Playwright's always-focused emulation for the reader.
+  const page = await openReader(phone, { channel: 'chromium' })
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+  async function switchTabs(onRequest) {
+    const other = await page.context().newPage()
+    await other.bringToFront()
+    assert.equal(await page.evaluate(() => document.hasFocus()), false)
+    const refresh = page.waitForResponse('**/api/queue')
+    const input = onRequest && page.waitForRequest('**/api/queue').then(onRequest)
+    await page.bringToFront()
+    const [response] = await Promise.all([refresh, input])
+    assert.equal(response.status(), 200)
+    assert.equal((await response.json()).cards[0].id, review.id)
+    assert.equal(await page.evaluate(() => document.hasFocus()), true)
+    await other.close()
+  }
+
+  const note = page.getByRole('textbox', { name: /Note for the writer/ })
+  const cancel = page.getByRole('button', { name: 'Cancel' })
+  const returnButton = page.getByRole('button', { name: 'Return…' })
+  await returnButton.tap()
+  // Move straight through Cancel to the note, without waiting for a paint.
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.type('Too harsh.')
+  await expect(note).toBeFocused()
+  await expect(note).toHaveValue('Too harsh.')
+  await page.keyboard.press('ArrowLeft')
+  await switchTabs()
+  await expect(note).toBeFocused()
+  await expect(note).toHaveValue('Too harsh.')
+  await page.keyboard.type(' for beginners')
+  await expect(note).toHaveValue('Too harsh for beginners.')
+
+  // Move as the queue check starts, then take another break already on Cancel.
+  await switchTabs(() => page.keyboard.press('Shift+Tab'))
+  await expect(cancel).toBeFocused()
+  await expect(note).toHaveValue('Too harsh for beginners.')
+  await switchTabs()
+  await expect(cancel).toBeFocused()
+  await expect(note).toHaveValue('Too harsh for beginners.')
+  await page.keyboard.press('Enter')
+  await expect(returnButton).toBeFocused()
+})
+
 test('A reader keeps the current audience in view when deciding and writing after a break', async t => {
-  const { ownerPost, accept } = await installation(t)
-  const invitation = await ownerPost('/api/reviewers', { displayName: 'Robin', email: 'robin@example.invalid' })
-  const reader = await accept((await invitation.json()).inviteUrl)
+  const { ownerPost, openReader } = await readerFixture(t, 'Robin')
   const friend = 'A close friend who loves teasing.'
   const customer = 'A new customer grieving a recent loss.'
   const long = 'The class starts at ten. '.repeat(51) + '\nYou finally found a way out of doing dishes!'
@@ -160,7 +229,7 @@ test('A reader keeps the current audience in view when deciding and writing afte
   await add('second', customer)
   await add('last', full)
 
-  const page = await openReader(t, reader)
+  const page = await openReader()
   const card = page.getByRole('article', { name: 'Message' })
   const actions = card.locator('.actions')
   const button = name => page.getByRole('button', { name, exact: true })

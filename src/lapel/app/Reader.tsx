@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import type { Card, Reason, Review, Verdict } from '../queue/types'
 import { failure, RequestError, useOnRefocus, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
@@ -252,14 +253,17 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
       document.removeEventListener('visibilitychange', watch)
     }
   }, [locked])
+
   function toggle() {
-    setReturning(!returning)
-    requestAnimationFrame(() => {
-      const target = returning ? returnButton.current : actions.current?.querySelector('h3')
-      target?.focus({ preventScroll: true })
-      actions.current?.scrollIntoView({ block: 'nearest' })
-    })
+    // Render the controls and audience reminder before moving focus. By the
+    // next frame the reader may already have tapped the note or pressed Tab.
+    const opening = !returning
+    flushSync(() => setReturning(opening))
+    const target = opening ? actions.current?.querySelector('h3') : returnButton.current
+    target?.focus({ preventScroll: true })
+    actions.current?.scrollIntoView({ block: 'nearest' })
   }
+
   function sendBack(reason: Reason) {
     decide({ choice: 'return', reason, ...(note.trim() && { note }) })
   }

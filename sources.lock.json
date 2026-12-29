@@ -785,7 +785,7 @@
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "07fcf68e1f82797c9aa9eac8d89eac9434f0fc0506e1abd3994bada81b4c5e9e",
+      "sha256": "f06da00d1ad3506185a6610d01f3e1e94eb499bb40dff0aec8ee6fadefa2c641",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
@@ -2461,7 +2461,7 @@
       "executable": false
     },
     "tests/door/reader.test.mjs": {
-      "sha256": "6446aedc1ad5ab1813357be3b60ceeb42dea98c6be20dbb8d5cbff0dd90d2ff7",
+      "sha256": "d743cfcbe2bcb94b655be59a658f244ba555835ddeeaf5f2c9a79cb25f109b2e",
       "executable": false
     },
     "tests/incremental-typecheck.test.mjs": {
