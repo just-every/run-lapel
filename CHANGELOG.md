@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.7
+
+- The business name stays beside **Approve tone** and **Return**, above the return note, beside the message you’re rewriting and in the browser tab. If you review for two businesses, check it before you decide.
+- If a message comes back while you’re rewriting it, switch back to Lapel to see the reason and note above your message. Your draft and your place in it stay put.
+- **History** checks an entry again when you open it. If that version has been replaced, it says so and marks the earlier decision as past. If the check fails, no decision is shown until you refresh.
+- At the end of the queue, Lapel says how many messages you skipped. A skip never records a decision.
+- Lapel can’t see an audience or wording changed in the source app. Check the source before relying on a decision. Approval still covers tone only, and all other permissions and holds stay in place.
+- Pause changes and back up before updating or going back. See **Update** in OPERATIONS.md. No new migrations. To go back, serve signed 0.1.6 on the same current store with the same bindings and settings. Every review, decision and note stays. You lose the changes above, so choose **Refresh** in History before trusting an approval.
+
 ## 0.1.6
 
 - When two drafts read alike, check the message number and who the words are for. Skipped messages keep their numbers during the visit. Reloading starts the count again.

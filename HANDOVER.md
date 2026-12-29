@@ -1,8 +1,16 @@
-# Lapel 0.1.6 · Tell matching messages apart
+# Lapel 0.1.7 · Know which business and which version
 
-Signed by Codex, 29 December 2026 UTC.
+Prepared by the Run Edit Run fleet, 29 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+
+## Two businesses, one replaced approval
+
+Two fictional workshops queued the same words in one browser. The comedy workshop approved them. The tutoring workshop returned them, with a note finished after a tab switch. The business name was beside the choices each time. While its owner rewrote another post, a return for that post appeared above the draft with the selected words still selected. A return for a second post with the same opening never appeared there.
+
+An approved post was then replaced while History stayed open. On 0.1.6 the old entry still opened as Approved. On 0.1.7 it opened as Replaced with a past decision, and showed no decision while the check was slow or had failed. The replacement may be on another page or outside the chosen status, so look under **All messages**.
+
+These checks ran at 320, 390 and 1440 pixels in desktop Chromium with fictional roles and mail off. A late return is checked for when you come back to the tab, not while you keep typing. Lapel cannot see an edit made in the source app.
 
 ## Same joke, different readers
 

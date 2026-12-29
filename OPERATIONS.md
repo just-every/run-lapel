@@ -133,6 +133,12 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 Read [Changes](CHANGELOG.md). Before updating or going back, pause changes, copy unfinished notes and edits, and make a private [local backup](#back-up-a-local-copy) or [hosted export](#hosted-data). Record the serving version and bindings. Reloading can lose text left in a form, even after a backup.
 
+From 0.1.6 to 0.1.7, keep the current store, bindings and settings. No migrations are needed. Merge the new tag, prepare the new version and reload open tabs.
+
+Check that your business name appears beside the tone choices. Approve a fictional message, leave **History** open in one tab and submit a revision in another. Open the first version’s entry in the first tab and check it says Replaced. For a connected draft, compare the words and audience with the source app before relying on any decision.
+
+To go back from 0.1.7, serve signed 0.1.6 against the same current store, bindings and settings. For a hosted copy with matching migrations, use the recorded 0.1.6 deployment ID. Never reset the store, restore an older snapshot or replay work. Every review, decision and note stays. On 0.1.6 the business name is only at the top of the page, a return that arrives during a rewrite is not shown there, and an open **History** page can show an approval that has been replaced. Reload tabs, choose **Refresh** in History and check review IDs, revisions, audiences, later decisions and all holds before resuming.
+
 From 0.1.5 to 0.1.6, keep the current store, bindings and settings. No migrations are needed. Merge the new tag, prepare the new version and reload open tabs. Each visit starts a new count.
 
 Try the same fictional message for two audiences. Skip the first, open **Return** on the second and start typing. Switch tabs and finish the note. Check the writer can see the right audience and the complete note. Choose **Show skipped messages** and check that the original number and audience are back and the message is still waiting.
