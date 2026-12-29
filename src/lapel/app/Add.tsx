@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Channel, DraftInput, Review } from '../queue/types'
-import { failure, RequestError, useRead, type Api } from './api'
+import { failure, RequestError, useOnRefocus, useRead, type Api } from './api'
 import { SharingPicker, SharedWith, useReviewers, type Choice } from './Sharing'
 import { channelNames } from './Message'
 import { useUnsavedChanges } from './useUnsavedChanges'
@@ -13,8 +13,10 @@ export function mayRevise(review: Review) {
   return review.source === 'lapel' && !['superseded', 'withdrawn'].includes(review.state)
 }
 
+const reviewPath = (id: string) => '/api/reviews/' + encodeURIComponent(id)
+
 function Revision({ api, id }: { api: Api, id: string }) {
-  const { value, error, refresh } = useRead<{ review: Review }>(api, '/api/reviews/' + encodeURIComponent(id))
+  const { value, error, refresh } = useRead<{ review: Review }>(api, reviewPath(id))
   if (error) return <div className="stack"><p role="alert">{error}</p><button onClick={refresh}>Try again</button></div>
   if (!value) return <p role="status">Opening message…</p>
   if (!mayRevise(value.review)) return <div className="stack">
@@ -23,6 +25,26 @@ function Revision({ api, id }: { api: Api, id: string }) {
     <a href="/app?view=history">Back to history</a>
   </div>
   return <DraftForm api={api} previous={value.review}/>
+}
+
+function RevisionFeedback({ api, previous }: { api: Api, previous: Review }) {
+  // Keep background reads separate from the one that opened the form. A failed
+  // check must leave the writer's fields, selection and focus in place.
+  const [refocused, setRefocused] = useState(false)
+  const { value, error, refresh } = useRead<{ review: Review }>(api, refocused ? reviewPath(previous.id) : null)
+  const decision = previous.decision ?? value?.review.decision
+  useOnRefocus(() => {
+    if (previous.state !== 'pending' || decision) return
+    if (refocused) refresh()
+    else setRefocused(true)
+  })
+  if (error) return <p role="status">
+    Couldn’t check for feedback. <button type="button" className="text" onClick={refresh}>Check again</button>
+  </p>
+  if (!decision?.reason) return null
+  return <p className="feedback" role="status">
+    Returned as {decision.reason}.{decision.note && <span dir="auto">{decision.note}</span>}
+  </p>
 }
 
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
@@ -92,9 +114,7 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
     <p className="hint">{previous ? 'This replaces the earlier version and needs a fresh review.'
       : 'Include the exact words. Leave out private threads and contact details.'}</p>
     <form className="paper inset stack" onChange={checkEdits} onSubmit={submit} autoComplete="off">
-      {previous?.decision?.reason && <p className="feedback">
-        Returned as {previous.decision.reason}.{previous.decision.note && <span dir="auto">{previous.decision.note}</span>}
-      </p>}
+      {previous && <RevisionFeedback api={api} previous={previous}/>}
       <div className="pair">
         <div><label htmlFor="channel">Channel</label>
           <select id="channel" value={channel} disabled={busy} onChange={event => setChannel(event.target.value as Channel)}>
