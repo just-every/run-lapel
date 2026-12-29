@@ -23,13 +23,19 @@ You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js 
 
 ## Come back to a review
 
+Each message has a number while the queue is open. If the words look familiar, check the number and read who they’re for. A skipped message keeps its number when you come back to it. Reloading the page starts the numbering again.
+
 Switch back to Lapel after a break. The queue checks for new work, even if you had reached the end or skipped the last message. **Show skipped messages** takes you back to the ones you passed over.
+
+As an invited reader, choose **Account**, then **Sign out** to finish for now. **Leave queue** ends your access and you’ll need a new invitation to come back.
 
 If someone else decided while you were writing, copy any unfinished note you want to keep before choosing **Next message**. The owner can check the exact draft and decision in **History**. Look at the wording and review ID when two subjects match.
 
 ## Find a returned message
 
-As the owner, open the feedback above the next draft. If the queue is empty, the feedback is already visible. With several returns, **Feedback on returned messages** shows up to three, newest submission first. Compare the audiences, openings and endings, then expand one to read the full message and its note without leaving your review.
+As the owner, open the feedback above the next draft. If the queue is empty, the feedback is already visible. For a single return, check the audience, the reason and any note from the reader. Open **Audience and situation** if the description is shortened.
+
+With several returns, **Feedback on returned messages** shows up to three, newest submission first. Compare the audiences, openings and endings, then expand one to read the full message and its note without leaving your review.
 
 If you follow a link while writing a return note or editing a message, Lapel asks before discarding your work. Choose Cancel to keep writing. Finish before closing the tab or switching apps. Browsers can suppress warnings, especially on phones. Lapel does not save unfinished text.
 

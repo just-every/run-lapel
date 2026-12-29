@@ -90,7 +90,7 @@ export async function installation(t) {
     },
     businessToken: scope => accessToken(context, { scope }),
     ownerPost: (path, data) => post(path, data, { cookie }),
-    ownerGet: path => hosted.fetch(path.slice(1), { headers: { cookie, accept: 'application/json' } }),
+    ownerGet: (path, accept = 'application/json') => hosted.fetch(path.slice(1), { headers: { cookie, accept } }),
     ownerDelete: path => hosted.fetch(path.slice(1), { method: 'DELETE', headers: { origin, cookie } }),
     // Mail is off, so the owner is handed the invitation. Open it as its recipient,
     // with cookies of their own.

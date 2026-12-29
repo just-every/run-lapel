@@ -39,7 +39,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app summary { color: var(--rer-link); cursor: pointer; font-weight: 550; padding: 12px 0; }
 .lapel-app .account summary { display: flex; gap: 9px; align-items: center; }
 .lapel-app summary::-webkit-details-marker { display: none; }
-.lapel-app :is(.account, .entry, .reference, .returned, .reminder details) > summary::after {
+.lapel-app :is(.account, .entry, .reference, .returned, .reminder details, .audience details) > summary::after {
   content: "";
   width: 7px;
   height: 7px;
@@ -63,6 +63,13 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app nav :is(a, .text) { display: flex; justify-content: flex-start; align-items: center; min-height: 46px; width: 100%; }
 .lapel-app main { width: min(100%, 670px); margin: 32px auto 48px; }
 .lapel-app h1 { font: 500 clamp(35px, 5vw, 49px)/1.08 var(--serif); letter-spacing: -.045em; }
+.lapel-app .review-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.lapel-app .review-title span {
+  color: var(--rer-link);
+  font: 600 18px/1.25 var(--rer-font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
 .lapel-app h2 { font: 600 20px/1.25 var(--rer-font-body); letter-spacing: -.02em; }
 .lapel-app h3 { font-size: 18px; font-weight: 600; line-height: 1.32; }
 .lapel-app .hint { margin-top: 6px; color: var(--rer-muted); }
@@ -74,7 +81,10 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
   box-shadow: 0 3px 0 #f7f2e9, 0 4px 0 var(--line);
 }
 .lapel-app .context { background: var(--tint); padding: 18px var(--gutter); border-bottom: 1px solid #cbd9df; }
-.lapel-app .context p { margin-top: 4px; font-size: 16px; color: #344b57; }
+.lapel-app .context h2 { font-size: 16px; font-weight: 500; }
+.lapel-app .context p { margin-top: 6px; }
+.lapel-app :is(.context p, .audience > p) { font-size: 18px; font-weight: 600; color: #344b57; }
+.lapel-app .audience { margin-block: 6px; }
 .lapel-app .channel {
   color: var(--rer-link);
   font-size: 13px;
@@ -85,7 +95,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 }
 .lapel-app :is(.letter, .inset) { padding: 24px var(--gutter); }
 .lapel-app .letter h3 { margin-bottom: 9px; }
-.lapel-app :is(.message, .context p, .context h2, .letter h3, .feedback span) { white-space: pre-wrap; }
+.lapel-app :is(.message, .context p, .context h2, .audience p, .letter h3, .feedback span) { white-space: pre-wrap; }
 .lapel-app .message { font: 400 clamp(22px, 3vw, 27px)/1.38 var(--serif); letter-spacing: -.015em; }
 .lapel-app .actions { padding: 17px var(--gutter); border-top: 1px solid var(--line); }
 /* Keep the same line width as the audience at the top of the message. */
@@ -93,7 +103,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .reminder strong { font-weight: 600; }
 .lapel-app .reminder p { white-space: pre-wrap; }
 .lapel-app .reminder summary { min-height: 44px; padding: 8px 0; margin-top: -8px; }
-.lapel-app .reminder details[open] + p { display: none; }
+.lapel-app :is(.reminder, .audience) details[open] + p { display: none; }
 .lapel-app .reminder details:not([open]) + p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -209,7 +219,8 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
   .lapel-app .hint { font-size: 16px; }
   .lapel-app .receipt { margin-top: 16px; }
   .lapel-app .context { padding: 13px var(--gutter); }
-  .lapel-app .context p, .lapel-app .reminder { font-size: 15px; }
+  .lapel-app :is(.context h2, .reminder) { font-size: 15px; }
+  .lapel-app :is(.context p, .audience > p, .review-title span) { font-size: 17px; }
   .lapel-app h2 { font-size: 18px; }
   .lapel-app h3 { font-size: 17px; }
   .lapel-app .letter, .lapel-app .inset { padding: 18px var(--gutter); }

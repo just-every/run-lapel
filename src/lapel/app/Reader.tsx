@@ -13,8 +13,10 @@ export function Reader({ api, initial, owner }: Props) {
   const [cards, setCards] = useState(initial)
   // We read oldest first. Only the last skip is needed to resume this visit.
   const [lastSkipped, setLastSkipped] = useState('')
-  const [advanced, setAdvanced] = useState(false)
   const card = cards[0]
+  // Number only messages opened in this visit. A skipped message keeps its number.
+  const opened = useRef(new Map<string, number>(card ? [[card.id, 1]] : []))
+  const [place, setPlace] = useState({ number: card ? 1 : 0, advanced: false })
   const [receipt, setReceipt] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -25,21 +27,36 @@ export function Reader({ api, initial, owner }: Props) {
   // A tap or a newer refocus supersedes an outstanding background read.
   const check = useRef(0)
 
+  function advance(next: Card[]) {
+    const id = next[0]?.id
+    const number = id ? opened.current.get(id) ?? opened.current.size + 1 : 0
+    if (id) opened.current.set(id, number)
+    setPlace({ number, advanced: true })
+    setCards(next)
+  }
+
   function toTop() {
     start.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }
+
+  // Focus the rendered heading even if Show skipped brings us back to the
+  // same message. A background check leaves the reader's note and focus alone.
+  useLayoutEffect(() => {
+    if (place.advanced) toTop()
+  }, [place])
 
   // Skipping changes this view only. The message remains pending for every reader.
   function skip() {
     if (!card || busy || uncertain || settled) return
     check.current++
     setLastSkipped(card.id)
-    setCards(cards.slice(1))
-    setAdvanced(true)
     setError('')
-    toTop()
-    if (cards.length === 1) void refresh({ after: card.id })
+    if (cards.length > 1) advance(cards.slice(1))
+    else {
+      setCards([])
+      void refresh({ after: card.id })
+    }
   }
 
   useOnRefocus(() => {
@@ -69,14 +86,13 @@ export function Reader({ api, initial, owner }: Props) {
         if (uncertain) toTop()
         return
       }
-      setCards(cards.slice(index))
-      if (uncertain) setUncertain(false)
-      if (!card) {
+      if (card) setCards(cards.slice(index))
+      else {
         setError('')
         setReceipt('')
-        setAdvanced(true)
-        if (cards.length) toTop()
+        if (cards.length) advance(cards)
       }
+      if (uncertain) setUncertain(false)
     } catch (err) {
       // A failed check says nothing about a decision on the open message.
       if ((!card || uncertain) && request === check.current) setError(failure(err))
@@ -95,12 +111,10 @@ export function Reader({ api, initial, owner }: Props) {
       const { cards } = await api<Queue>(queuePath(after))
       // A receipt belongs to the completed action, never the next message.
       if (cards.length) setReceipt('')
-      setCards(cards)
+      advance(cards)
       setLastSkipped(after)
-      setAdvanced(true)
       setSettled('')
       setUncertain(false)
-      toTop()
     } catch (err) {
       setError(failure(err))
     } finally {
@@ -132,8 +146,8 @@ export function Reader({ api, initial, owner }: Props) {
       return
     }
     setCards([])
-    toTop()
-    await refresh({ confirmation: verdict.choice === 'approve' ? 'Tone approved.' : 'Returned for rewording.' })
+    await refresh({ confirmation: verdict.choice === 'approve'
+      ? `Tone approved for message ${place.number}.` : `Message ${place.number} returned for rewording.` })
   }
 
   const reading = !!card && !settled
@@ -142,12 +156,15 @@ export function Reader({ api, initial, owner }: Props) {
     <ReturnedWork key={card?.id} reviews={returns.value?.reviews} error={returns.error} compact={reading}/>
   </div>
   return <>
-    <h1 tabIndex={-1} ref={start}>Check the tone</h1>
+    <h1 key={place.number} className="review-title" tabIndex={-1} ref={start}>
+      Check the tone
+      {card && <span>Message {place.number}</span>}
+    </h1>
     {reading && <p className="hint">Would this sound offensive or unprofessional to this audience?</p>}
     {reading && returnedWork}
     <div role="status" className="receipt">{receipt}</div>
     {card && <ReviewCard key={card.id} card={card} settled={!!settled} disabled={busy || uncertain}
-      uncertain={uncertain} advanced={advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
+      uncertain={uncertain} advanced={place.advanced} decide={decide} skip={skip} showSkipped={showSkipped}>
       {error && <p role="alert">{error}</p>}
       {uncertain && <div className="stack">
         <p role="alert">We couldn’t confirm your decision. Check whether the message is still waiting.</p>

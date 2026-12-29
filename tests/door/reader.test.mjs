@@ -8,7 +8,7 @@ import { installation } from './installation.mjs'
 
 // Forward the browser's document, assets and requests to the installed Worker.
 // The disposable reader's session stays with the fixture.
-async function openReader(t, reader) {
+async function openReader(t, reader, options = {}) {
   const server = createServer(async (request, response) => {
     const result = request.method === 'POST'
       ? await reader.post(request.url, await json(request))
@@ -21,10 +21,123 @@ async function openReader(t, reader) {
   t.after(() => server.close())
   const browser = await chromium.launch()
   t.after(() => browser.close())
-  const page = await browser.newPage()
+  const page = await browser.newPage(options)
   await page.goto('http://127.0.0.1:' + server.address().port + '/app')
   return page
 }
+
+test('Matching messages keep distinct places through a skip, a break and a return to the writer', async t => {
+  const { ownerGet, ownerPost, accept } = await installation(t)
+  const invitation = await ownerPost('/api/reviewers', { displayName: 'Brook', email: 'brook@example.invalid' })
+  const reader = await accept((await invitation.json()).inviteUrl)
+  const picnic = 'Visitors to the club picnic.'
+  const friends = 'Friends finishing a volunteer shift.'
+  const family = 'A family cancelling after a loss.'
+  const post = { channel: 'post', context: picnic, body: 'Bring a blanket and join us at noon.' }
+  const email = { channel: 'email', subject: 'A quick note', body: 'You’re finally off the hook!' }
+  const ids = []
+  async function add(fields) {
+    const result = await ownerPost('/api/reviews', {
+      source: 'lapel', sourceId: 'club-' + ids.length, revision: '1', sharing: 'reviewers', venue: 'Acorn club', ...fields,
+    })
+    assert.equal(result.status, 200)
+    ids.push((await result.json()).review.id)
+  }
+  await add(post)
+  await add(post)
+  await add({ ...email, context: friends })
+  await add({ ...email, context: family })
+  await add(post)
+
+  const page = await openReader(t, reader, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const heading = page.getByRole('heading', { level: 1 })
+  const tap = name => page.getByRole('button', { name, exact: true }).tap()
+  const note = page.getByRole('textbox', { name: /Note for the writer/ })
+  async function current(number, audience) {
+    await expect(heading).toHaveAccessibleName('Check the tone Message ' + number)
+    await expect(heading.getByText('Message ' + number, { exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.context p')).toHaveText(audience)
+    await expect(page.locator('.receipt')).toBeEmpty()
+    if (number !== 1) await expect(heading).toBeFocused()
+  }
+  await current(1, picnic)
+  await tap('Approve tone')
+  await current(2, picnic)
+  await tap('Skip for now')
+  await current(3, friends)
+  await tap('Approve tone')
+  await current(4, family)
+  await expect(page.locator('main')).not.toContainText(friends)
+  await tap('Return…')
+  const feedback = 'That joke feels out of place.'
+  await note.fill(feedback)
+  const refresh = page.waitForResponse('**/api/queue*')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await (await refresh).finished()
+  await expect(heading).toContainText('Message 4')
+  await expect(note).toBeFocused()
+  await expect(note).toHaveValue(feedback)
+  await tap('Return as unprofessional')
+  await current(5, picnic)
+  await tap('Return…')
+  await expect(note).toHaveValue('')
+  await tap('Cancel')
+  await tap('Approve tone')
+  await tap('Show skipped messages')
+  await current(2, picnic)
+
+  const owner = await openReader(t, { get: ownerGet, post: ownerPost })
+  await owner.getByText('Feedback on a returned message').click()
+  const receipt = owner.locator('.returned')
+  for (const detail of [family, ids[3], 'unprofessional', feedback]) await expect(receipt).toContainText(detail)
+  await expect(receipt).not.toContainText(friends)
+  const { reviews } = await (await ownerGet('/api/reviews')).json()
+  const states = ['approved', 'pending', 'approved', 'returned', 'approved']
+  assert.deepEqual(reviews.reverse().map(r => [r.id, r.state]), ids.map((id, i) => [id, states[i]]))
+
+  await tap('Approve tone')
+  await expect(page.getByText('No messages waiting.')).toBeVisible()
+  await expect(heading).not.toContainText('Message')
+  await expect(page.getByText('Tone approved for message 2.')).toBeVisible()
+
+  // A new arrival gets its own place. If the owner finishes the only skip,
+  // going back still needs to orient the reader on the same open message.
+  const situation = 'The club runs on volunteer shifts. '.repeat(8) + family + '\n' +
+    'The picnic will go ahead as planned. '.repeat(8)
+  await add(post)
+  await add({ ...email, context: situation })
+  await tap('Check again')
+  await current(6, picnic)
+  await tap('Skip for now')
+  await current(7, situation)
+  await page.keyboard.press('End')
+  const decided = await ownerPost('/api/queue/' + ids[5] + '/decision', { choice: 'approve' })
+  assert.equal(decided.status, 200)
+  await decided.body.cancel()
+  await tap('Show skipped messages')
+  await expect(page.getByText('Show skipped messages')).toHaveCount(0)
+  await current(7, situation)
+  await owner.reload()
+  await expect(owner.locator('.context p')).toHaveText(situation)
+  await tap('Return…')
+  await expect(note).toHaveValue('')
+  await tap('Return as offensive')
+  await expect(page.getByText('Message 7 returned for rewording.')).toBeVisible()
+  await expect(page.getByText('No messages waiting.')).toBeVisible()
+
+  // The owner had this exact message open. The difference is in the middle.
+  await owner.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const settled = owner.locator('.settled')
+  await expect(settled).toContainText(ids[6])
+  await expect(settled).toContainText('offensive')
+  await expect(settled).not.toContainText(feedback)
+  await settled.getByText('Audience and situation').click()
+  await expect(settled.locator('details p')).toBeVisible()
+  assert.equal(await settled.locator('details p').textContent(), situation)
+  await page.getByText('Account', { exact: true }).tap()
+  await tap('Sign out')
+  await expect(page).toHaveURL(/\/signin$/)
+})
 
 test('A reader keeps the current audience in view when deciding and writing after a break', async t => {
   const { ownerPost, accept } = await installation(t)

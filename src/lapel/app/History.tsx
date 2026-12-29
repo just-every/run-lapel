@@ -62,10 +62,22 @@ function Decision({ decision }: { decision: Review['decision'] }) {
 export const recentReturns = '/api/reviews?state=returned&limit=3'
 const allReturns = <a href="/app?view=history&state=returned">View all returned messages</a>
 
+function FeedbackAudience({ context }: { context: string }) {
+  const preview = excerpt(context, true)
+  return <div className="audience">
+    {preview === context ? <span className="meta">Audience and situation</span> : <details>
+      <summary className="row">Audience and situation</summary>
+      <p dir="auto">{context}</p>
+    </details>}
+    <p dir="auto">{preview}</p>
+  </div>
+}
+
 function Feedback({ review, inList = false }: { review: Review, inList?: boolean }) {
   return <>
     {!inList && <div>
       <p className="meta"><bdi>{review.venue}</bdi> · {channelNames[review.channel]} · {labels[review.state]}</p>
+      <FeedbackAudience context={review.context}/>
       {review.subject && <h3 dir="auto">{excerpt(review.subject)}</h3>}
       <p dir="auto">{excerpt(review.body, review.state === 'returned')}</p>
       <Origin review={review}/>
