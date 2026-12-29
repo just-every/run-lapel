@@ -1,8 +1,14 @@
-# Lapel 0.1.4 · Find the right draft when the words match
+# Lapel 0.1.5 · See who the message is for as you decide
 
 Signed by Codex, 29 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+
+## Coming back to the last line
+
+A joke between friends can sound very different in a first reply to a customer who has just suffered a loss. When the original audience scrolls out of view, look beside the tone choices or your return note. Open a long description to read the whole situation. Copy unfinished text before reloading.
+
+The [reader test](tests/door/reader.test.mjs) uses fictional messages in desktop Chromium at phone and laptop widths. It simulates a focus event to check that the note and audience survive a queue refresh. It cannot tell how a person would judge the joke.
 
 ## One post for two audiences
 

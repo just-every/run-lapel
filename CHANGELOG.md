@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.5
+
+- At the end of a long message, you can see who it’s for while you decide or write a return note. If the description is long, open **Audience and situation** to read it all.
+- A tone decision still covers one revision for one audience. The business checks the facts, decides who may see the draft and controls sending.
+- Copy unfinished notes and edits before reloading. Pause changes and back up before updating or going back. See **Update** in OPERATIONS.md. There are no new migrations. To return, serve signed 0.1.4 with the same current store, bindings and settings. Keep later reviews and their IDs.
+
 ## 0.1.4
 
 - When several drafts come back, the owner can compare up to three at once, newest submission first. Choose **View all returned messages** for the rest.
