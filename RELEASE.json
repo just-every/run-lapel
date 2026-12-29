@@ -1,10 +1,10 @@
 {
-  "version": "0.1.5",
-  "previousVersion": "0.1.4",
-  "publicReleaseNotes": "When the audience scrolls out of view, Lapel shows it again beside the tone choices and the return note. Expand a long description to read the full situation.",
+  "version": "0.1.6",
+  "previousVersion": "0.1.5",
+  "publicReleaseNotes": "Lapel numbers messages as you open them so you can tell when the queue advances, even if the words match. Return notes keep your place as you type. Writers can see the audience beside a single return.",
   "migrations": [],
   "breaking": false,
-  "agentUpdateInstructions": "Follow Update in OPERATIONS.md. Copy unfinished notes and edits, pause changes and back up first. From 0.1.4, keep the current store, bindings and settings. No new migrations. Reload open tabs. Refresh History and match each review ID, audience, revision and note. For a return, serve signed 0.1.4 on the same store without replaying work. From 0.1.0, apply migration 0050 before assigning a single reviewer.",
+  "agentUpdateInstructions": "Follow Update in OPERATIONS.md. Copy unfinished text, pause changes and back up first. From 0.1.5, keep the current store, bindings and settings. No new migrations. Reload open tabs. Numbers restart on reload. Refresh History and match each review ID, revision, audience, decision and note. To go back, serve signed 0.1.5 on the same current store without replaying work. Preserve all holds. From 0.1.0, apply migration 0050 before assigning a single reviewer.",
   "screenshots": [
     {
       "path": ".github/assets/release/lapel-tone.webp",

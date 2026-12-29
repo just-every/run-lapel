@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.6
+
+- When two drafts read alike, check the message number and who the words are for. Skipped messages keep their numbers during the visit. Reloading starts the count again.
+- You can start typing a return note immediately and pick up at the same spot after switching tabs. Copy unfinished text before reloading.
+- Writers can see the audience beside a single return. Expand **Audience and situation** for the full description. Use the review ID in **History** to match the decision to the exact revision. A tone decision leaves all other permissions and holds in place.
+- Pause changes and back up before updating or going back. See **Update** in OPERATIONS.md. No new migrations. To go back, serve signed 0.1.5 on the same current store with the same bindings and settings. Keep later decisions and check the whole note before submitting on 0.1.5.
+
 ## 0.1.5
 
 - At the end of a long message, you can see who it’s for while you decide or write a return note. If the description is long, open **Audience and situation** to read it all.

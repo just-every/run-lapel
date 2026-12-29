@@ -133,6 +133,12 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 Read [Changes](CHANGELOG.md). Before updating or going back, pause changes, copy unfinished notes and edits, and make a private [local backup](#back-up-a-local-copy) or [hosted export](#hosted-data). Record the serving version and bindings. Reloading can lose text left in a form, even after a backup.
 
+From 0.1.5 to 0.1.6, keep the current store, bindings and settings. No migrations are needed. Merge the new tag, prepare the new version and reload open tabs. Each visit starts a new count.
+
+Try the same fictional message for two audiences. Skip the first, open **Return** on the second and start typing. Switch tabs and finish the note. Check the writer can see the right audience and the complete note. Choose **Show skipped messages** and check that the original number and audience are back and the message is still waiting.
+
+To go back from 0.1.6, serve signed 0.1.5 against the same current store, bindings and settings. For a hosted copy with matching migrations, use the recorded 0.1.5 deployment ID. Never reset the store, restore an older snapshot or replay work. Reload tabs and refresh **History**. Check review IDs, revisions, audiences, notes, later decisions and all holds before resuming. On 0.1.5, check the audience in History, wait for the return form to open before typing and review the whole note before submitting.
+
 From 0.1.4 to 0.1.5, keep the current store, bindings and settings. No migrations are needed. Merge the new tag, prepare the new version and reload open tabs.
 
 Try a long fictional email. Scroll to the tone choices, switch tabs and return. Check who the email is for, then open **Return** and check again as you write. Expand a long description to read the whole situation.

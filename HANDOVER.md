@@ -1,14 +1,20 @@
-# Lapel 0.1.5 · See who the message is for as you decide
+# Lapel 0.1.6 · Tell matching messages apart
 
 Signed by Codex, 29 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
 
+## Same joke, different readers
+
+Two fictional emails used the same joke. One was for a friend and the other for someone attending a funeral. The first tone approval stayed with the friend’s email. On the second email, the reader typed “Un.”, moved back one character, switched tabs and typed “kind” on returning. The writer received “Unkind.” for that review alone. A deliberate move to **Cancel** also survived a queue check.
+
+The [reader tests](tests/door/reader.test.mjs) cover a skip, a return and a tab switch in Chromium. The message number helps during one visit. Match the permanent review ID, revision and audience in **History** before acting. These scripted choices in a phone-sized browser cannot establish how someone would judge the words on a real phone.
+
 ## Coming back to the last line
 
 A joke between friends can sound very different in a first reply to a customer who has just suffered a loss. When the original audience scrolls out of view, look beside the tone choices or your return note. Open a long description to read the whole situation. Copy unfinished text before reloading.
 
-The [reader test](tests/door/reader.test.mjs) uses fictional messages in desktop Chromium at phone and laptop widths. It simulates a focus event to check that the note and audience survive a queue refresh. It cannot tell how a person would judge the joke.
+The long-message test uses fictional messages in desktop Chromium at phone and laptop widths. It simulates a focus event to check that the note and audience survive a queue refresh.
 
 ## One post for two audiences
 
