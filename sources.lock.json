@@ -401,7 +401,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "7ce5748506ef6f2ef58d071a4a6de168f958a055611c9f03c63f649adea1cc86",
+      "sha256": "2876683de28102bc8a9293a537ff5b19ba2c0be4b98ac156ed5e761ecafc92dd",
       "executable": false
     },
     "RELEASE.json": {
@@ -769,11 +769,11 @@
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "cad8a9d8458be0272f769469aa518110373a8307ffe25d53a693db24166ff560",
+      "sha256": "cdd8a73e150ec59d7860ae3832959539adba05afc5996d2f8273cad51ea52c83",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
-      "sha256": "ac967298147aab9e8db0bb864412da6bc7c97ebb6007a36f88d41d691be04bf9",
+      "sha256": "298f3b02895a1bbea4d40b8a2932612311d2b0be670424cf391b3bdd69d25f90",
       "executable": false
     },
     "src/lapel/app/index.tsx": {
@@ -785,7 +785,7 @@
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "673c4a80c8a496f1a476bfec7e73177e49189f679dd37f20686b6d097fa1da40",
+      "sha256": "07fcf68e1f82797c9aa9eac8d89eac9434f0fc0506e1abd3994bada81b4c5e9e",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
@@ -2449,7 +2449,7 @@
       "executable": false
     },
     "tests/door/installation.mjs": {
-      "sha256": "dd9d175e9b63fbe76e432f90690340a791dfa2ca91248d0df9014ec9e4ae8c14",
+      "sha256": "c496971d45e760e19a06d3199e303f12bdfb6b651fe38d6d29d302fcb1dccf3f",
       "executable": false
     },
     "tests/door/people.test.mjs": {
@@ -2461,7 +2461,7 @@
       "executable": false
     },
     "tests/door/reader.test.mjs": {
-      "sha256": "171ce28cf0c7c8d8aef5035af45b11ceb68d540b125da2bdac0c8dde53267a46",
+      "sha256": "6446aedc1ad5ab1813357be3b60ceeb42dea98c6be20dbb8d5cbff0dd90d2ff7",
       "executable": false
     },
     "tests/incremental-typecheck.test.mjs": {
