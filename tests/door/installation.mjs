@@ -106,7 +106,7 @@ export async function installation(t) {
       const { cookie, failure } = await ownerSession(joined)
       assert.equal(failure, undefined)
       return {
-        get: path => hosted.fetch(path.slice(1), { headers: { cookie, accept: 'application/json' } }),
+        get: (path, accept = 'application/json') => hosted.fetch(path.slice(1), { headers: { cookie, accept } }),
         post: (path, data) => post(path, data, { cookie }),
         delete: path => hosted.fetch(path.slice(1), { method: 'DELETE', headers: { origin, cookie } }),
       }

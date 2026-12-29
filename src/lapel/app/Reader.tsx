@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card, Reason, Review, Verdict } from '../queue/types'
 import { failure, RequestError, useOnRefocus, useRead, type Api, type Queue } from './api'
 import { Message } from './Message'
@@ -177,11 +177,35 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
   const [returning, setReturning] = useState(false)
   const [note, setNote] = useState('')
   const [locked, setLocked] = useState(advanced)
+  const [showAudience, setShowAudience] = useState(false)
+  const [longContext, setLongContext] = useState(false)
   const actions = useRef<HTMLDivElement>(null)
   const returnButton = useRef<HTMLButtonElement>(null)
   useUnsavedChanges(returning && !!note.trim(), uncertain
     ? 'Discard your local copy of the attempted note and leave this page?'
     : 'Discard your unsent return note and leave this page?')
+
+  useLayoutEffect(() => {
+    const panel = actions.current
+    const audience = panel?.closest('article')?.querySelector('.context p')
+    if (!panel || !audience) return
+    // Include the reminder before toggle scrolls a taller return form into view.
+    if (returning && panel.getBoundingClientRect().bottom - audience.getBoundingClientRect().top > window.innerHeight) {
+      setShowAudience(true)
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      setShowAudience(entry.intersectionRatio < 1)
+    }, { threshold: 1 })
+    const size = new ResizeObserver(([entry]) => {
+      setLongContext(entry.contentRect.height > 3 * parseFloat(getComputedStyle(audience).lineHeight))
+    })
+    visibility.observe(audience)
+    size.observe(audience)
+    return () => {
+      visibility.disconnect()
+      size.disconnect()
+    }
+  }, [settled, returning])
 
   useEffect(() => {
     // Only a new card needs one uninterrupted interval in the foreground.
@@ -231,6 +255,13 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
   return <>
     <Message card={card}>
       <div className="actions" ref={actions}>
+        {showAudience && <div className="reminder">
+          {longContext ? <details>
+            <summary className="row">Audience and situation</summary>
+            <p dir="auto">{card.context}</p>
+          </details> : <strong>Audience and situation</strong>}
+          <p dir="auto">{card.context}</p>
+        </div>}
         {returning ? <>
           <div className="row">
             <h3 tabIndex={-1}>Choose a reason to return it</h3>
