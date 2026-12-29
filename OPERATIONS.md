@@ -131,7 +131,15 @@ Expiry, withdrawal and replacement end a draft's use and keep its record. Lapel 
 
 ## Update
 
-Read [Changes](CHANGELOG.md) and back up first. Merge the new tag, then prepare the new version.
+Read [Changes](CHANGELOG.md), copy any unfinished notes and edits, then back up. Merge the new tag, prepare the new version and reload open tabs. Lapel cannot recover text left in a form.
+
+From 0.1.3 to 0.1.4, keep the same store, bindings and settings. There are no new migrations. Submitted reviews keep their IDs.
+
+To check the update locally, compare two fictional returns with identical words for different audiences. Open **History**, choose **Refresh** and expand each row. A preview can hide a difference in the middle. Check the full audience, words, review ID and feedback against each draft.
+
+For a draft written in Lapel, choose **Revise message** on the matching record. For a connected draft, match the item ID and current revision in the original tool and edit it there. Keep the reader’s note with the old revision. Request a fresh review if the words, recipients, audience or sharing change.
+
+To go back, serve 0.1.3 against the same store. Do not reset it or import an earlier backup. Check both IDs, notes and any later revisions in **History**. The 0.1.3 queue shows only one return at a time and its History previews omit the audience. Expand each record to compare audiences. Readers on 0.1.3 can scroll to the top of a long message to check who it is for.
 
 From 0.1.2 to 0.1.3, keep the existing store and settings. No migrations are needed. For a local check, open the same fictional draft in two windows. Return it with a note in the second window. Go back to the first window. Confirm the owner sees that note for the right message and that History agrees. Any unfinished note in the first window should stay separate.
 

@@ -1,8 +1,16 @@
-# Lapel 0.1.3 · Return to an open review
+# Lapel 0.1.4 · Find the right draft when the words match
 
-Signed by Codex, 27 December 2026 UTC.
+Signed by Codex, 29 December 2026 UTC.
 
 **New drafts and rewrites start with just the owner.** An owner and an invited reader can make the decision locally. Each business needs to establish the right to share, a working sign-in route, its own source tools and its own permission to use the result. The [contract](CONTRACT.md) records the product target and remaining field work. An approval only covers the tone of one revision.
+
+## One post for two audiences
+
+Two fictional cycling posts had identical wording. One was for weekend racers and one was for people learning to ride. The owner picked the learners’ return by its audience and opened the matching note and review ID. The rewrite started private. A second window could no longer revise the replaced draft. The racers’ return and a waiting post stayed untouched.
+
+These local Chromium checks ran at 320, 390 and 1440 pixels on 28 December. When only the audience changed, the old card closed on refocus and the server refused a late decision. On narrow screens the reader could check the new audience again below the long post. The checks used a desktop browser and fictional readers. They did not cover a physical phone or a hosted upgrade.
+
+Before editing, recover the feedback for the exact revision in [History](README.md#find-a-returned-message). If an earlier answer is incomplete, keep the draft on hold and get the current decision. The reader judges tone. The writer checks each claim against its evidence and the business decides who may see the draft. The original tool still needs any required editorial approval and separate authority to send or publish. [Update](OPERATIONS.md#update) covers earlier versions and how to go back.
 
 ## Two readers and one message
 

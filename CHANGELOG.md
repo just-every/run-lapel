@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.4
+
+- When several drafts come back, the owner can compare up to three at once, newest submission first. Choose **View all returned messages** for the rest.
+- The list and History show the audience and the beginning and end of each message. If two previews still look alike, expand the History entries to check the full text, feedback and review IDs.
+- When a message spans screens, readers can open **Audience and situation** beside the decision. Each return button names the reason it will record.
+- A tone decision covers only the revision and audience the reader saw. The business still checks the facts and decides whether to send.
+- No database changes from 0.1.3. Back up before updating. To go back, serve 0.1.3 with the same store and settings so later reviews and their IDs stay intact.
+
 ## 0.1.3
 
 - Return to an open window to see new messages and recent decisions in the queue and History.
