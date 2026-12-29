@@ -205,6 +205,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .entry summary::after { position: absolute; right: 3px; top: 15px; }
 .lapel-app .origin { display: block; white-space: pre-wrap; }
 .lapel-app .entry strong { font-size: 18px; color: var(--rer-text); }
+.lapel-app .feedback strong { font-size: inherit; font-weight: 600; }
 .lapel-app .state { flex: none; font-size: 15px; }
 .lapel-app .preview { display: block; color: var(--rer-text); }
 .lapel-app .preview:not(.wrap) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

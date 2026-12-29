@@ -38,9 +38,9 @@ function excerpt(text: string, bothEnds = false) {
   return start + ' … ' + end
 }
 
-function Summary({ review }: { review: Review }) {
+function Summary({ review, checking }: { review: Review, checking?: boolean }) {
   return <summary>
-    <span className="row"><strong>{review.venue}</strong><span className="state">{labels[review.state]}</span></span>
+    <span className="row"><strong>{review.venue}</strong><span className="state">{checking ? 'Checking…' : labels[review.state]}</span></span>
     <span className="meta">
       {channelNames[review.channel]} · {dateTime(review.createdAt)}
       {review.decision && <> · Reviewed by <bdi>{review.decision.by}</bdi></>}
@@ -52,8 +52,9 @@ function Summary({ review }: { review: Review }) {
   </summary>
 }
 
-function Decision({ decision }: { decision: Review['decision'] }) {
+function Decision({ review: { decision, state } }: { review: Review }) {
   return decision && <p className="feedback">
+    {state !== 'approved' && state !== 'returned' && <strong>Past decision · </strong>}
     <bdi>{decision.by}</bdi> {decision.choice === 'return' ? 'returned it as ' + decision.reason : 'approved the tone'} · {dateTime(decision.at)}
     {decision.note && <span dir="auto">{decision.note}</span>}
   </p>
@@ -83,7 +84,7 @@ function Feedback({ review, inList = false }: { review: Review, inList?: boolean
       <Origin review={review}/>
     </div>}
     {review.source === 'lapel' && <p className="meta"><ReviewId review={review}/></p>}
-    <Decision decision={review.decision}/>
+    <Decision review={review}/>
     {inList && <Message card={review}/>}
     {review.state === 'returned' && <>
       {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
@@ -142,28 +143,35 @@ export function History({ api, returned }: { api: Api, returned: boolean }) {
       </select>
       <a href="/app?view=add">Add message</a>
     </div>
-    <Page key={options.toString()} api={api} path={'/api/reviews?' + options}
+    <Page key={options.toString()} api={api} path={'/api/reviews?' + options} filtered={!!filter}
       newer={cursors.length ? () => change(filter, cursors.slice(0, -1)) : undefined}
       older={id => change(filter, [...cursors, id])}/>
   </>
 }
 
-function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () => void, older: (id: string) => void }) {
+function Page({ api, path, filtered, newer, older }: {
+  api: Api, path: string, filtered: boolean, newer?: () => void, older: (id: string) => void
+}) {
   const { value, error, refresh } = useRead<{ reviews: Review[] }>(api, path)
   const reviews = value?.reviews
+  const [opened, setOpened] = useState({ id: '', index: 0 })
   const { active, refresh: refreshPeople } = useReviewers(api, !!reviews?.some(review => review.sharing === 'named'))
   function refreshPage() {
     refresh()
     refreshPeople()
   }
   useOnRefocus(refreshPage)
+  const entries = reviews?.map((review, index) => <Entry key={review.id} api={api} review={review}
+    refresh={refresh} active={active} onOpen={() => setOpened({ id: review.id, index })}/>)
+  // A decision or replacement can take the opened row out of a filtered list. Say so where it was.
+  if (entries && opened.id && !reviews?.some(review => review.id === opened.id)) {
+    entries.splice(opened.index, 0, <p key="moved" role="status">
+      The message you opened has changed or moved off this page. {filtered ? 'Look for it under All messages.' : 'Look for it under Older.'}
+    </p>)
+  }
   return <section className="paper inset stack">
-    {error ? <p role="alert">{error}</p> : !reviews ? <p role="status">Opening history…</p> :
-      !reviews.length ? <p>No messages here.</p> :
-      reviews.map(review => <details key={review.id} className="entry">
-        <Summary review={review}/>
-        <RecordView api={api} review={review} refresh={refresh} active={active}/>
-      </details>)}
+    {error ? <p role="alert">{error}</p> : !entries ? <p role="status">Opening history…</p> :
+      entries.length ? entries : <p>No messages here.</p>}
     <div className="buttons">
       {newer && <button onClick={newer}>Newer</button>}
       {reviews?.length === 20 && <button onClick={() => older(reviews[reviews.length - 1].id)}>Older</button>}
@@ -172,13 +180,30 @@ function Page({ api, path, newer, older }: { api: Api, path: string, newer?: () 
   </section>
 }
 
-function RecordView({ api, review, refresh, active }: {
-  api: Api, review: Review, refresh: () => void, active?: Person[]
-}) {
+type RecordProps = { api: Api, review: Review, refresh: () => void, active?: Person[] }
+
+function Entry({ onOpen, ...props }: RecordProps & { onOpen: () => void }) {
+  const { review, refresh } = props
+  // Opening a row reads the page again, so its replacement can appear too. Until
+  // that read lands, the listed copy may be out of date. Show no decision from it.
+  const [listed, setListed] = useState<Review>()
+  const checking = listed === review
+  return <details className="entry" onToggle={event => {
+    if (event.target !== event.currentTarget || !event.currentTarget.open) return
+    setListed(review)
+    onOpen()
+    refresh()
+  }}>
+    <Summary review={review} checking={checking}/>
+    {checking ? <p role="status">Checking this version…</p> : <RecordView {...props}/>}
+  </details>
+}
+
+function RecordView({ api, review, refresh, active }: RecordProps) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const { decision, outcome } = review
+  const { outcome } = review
   async function withdraw() {
     setBusy(true)
     try {
@@ -199,9 +224,11 @@ function RecordView({ api, review, refresh, active }: {
       <br/><ReviewId review={review}/>
       <br/>{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
     </p>
-    <Decision decision={decision}/>
+    <Decision review={review}/>
     {outcome && <p>Reported outcome · {outcome.result} · {dateTime(outcome.at)}</p>}
-    {review.source !== 'lapel' && <p>Make any changes in {review.source} and request a fresh review there.</p>}
+    {review.source !== 'lapel' && review.state !== 'superseded' && <p>
+      Lapel can’t see edits made in <bdi>{review.source}</bdi>. Check the words and audience there, and request a fresh review after any change.
+    </p>}
     {error && <p role="alert">{error}</p>}
     {confirm && <p>Withdraw this version? Any approval will stop applying.</p>}
     <div className="buttons">

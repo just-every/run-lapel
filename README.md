@@ -25,7 +25,7 @@ You need Git on macOS, Linux or Windows with WSL2. The installer brings Node.js 
 
 Each message has a number while the queue is open. If the words look familiar, check the number and read who they’re for. A skipped message keeps its number when you come back to it. Reloading the page starts the numbering again.
 
-Switch back to Lapel after a break. The queue checks for new work, even if you had reached the end or skipped the last message. **Show skipped messages** takes you back to the ones you passed over.
+Switch back to Lapel after a break. The queue checks for new work, even if you had reached the end or skipped the last message. **Show skipped messages** takes you back to the ones you passed over. When you reach the end, Lapel says how many you skipped. A skip never records a decision.
 
 As an invited reader, choose **Account**, then **Sign out** to finish for now. **Leave queue** ends your access and you’ll need a new invitation to come back.
 
@@ -39,13 +39,13 @@ With several returns, **Feedback on returned messages** shows up to three, newes
 
 If you follow a link while writing a return note or editing a message, Lapel asks before discarding your work. Choose Cancel to keep writing. Finish before closing the tab or switching apps. Browsers can suppress warnings, especially on phones. Lapel does not save unfinished text.
 
-Choose **View all returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review.
+Choose **View all returned messages** for the full list. For a connected draft, match its item ID and revision in the source app and make the change there. For a draft written in Lapel, choose **Revise message**. Each rewrite needs its own review. If the return arrives while you’re rewriting, switch away and back. The note appears above your message and your draft stays as you left it.
 
-**History** shows each revision and its decision. You can withdraw a message there.
+**History** shows each revision and its decision. Lapel checks an entry again when you open it, and marks a decision as past once that version is replaced, withdrawn or expired. You can withdraw a message there.
 
 ## What an approval means
 
-An approval is one person's opinion of the tone of one revision for the audience described. It stops applying when that revision is replaced, withdrawn or expired. Reviews expire after 72 hours unless you choose another time.
+An approval is one person's opinion of the tone of one revision for the audience described. It stops applying when that revision is replaced, withdrawn or expired. Reviews expire after 72 hours unless you choose another time. For a connected draft, Lapel can’t see a later change to the words or audience in the source app. Check the source before relying on a decision.
 
 | Lapel | Your business and its tools |
 | --- | --- |

@@ -27,12 +27,18 @@ function Revision({ api, id }: { api: Api, id: string }) {
   return <DraftForm api={api} previous={value.review}/>
 }
 
-function RevisionFeedback({ api, previous }: { api: Api, previous: Review }) {
+function Returned({ decision }: { decision: Review['decision'] }) {
+  return decision?.reason && <p className="feedback" role="status">
+    Returned as {decision.reason}.{decision.note && <span dir="auto">{decision.note}</span>}
+  </p>
+}
+
+function LateFeedback({ api, previous }: { api: Api, previous: Review }) {
   // Keep background reads separate from the one that opened the form. A failed
   // check must leave the writer's fields, selection and focus in place.
   const [refocused, setRefocused] = useState(false)
   const { value, error, refresh } = useRead<{ review: Review }>(api, refocused ? reviewPath(previous.id) : null)
-  const decision = previous.decision ?? value?.review.decision
+  const decision = value?.review.decision
   useOnRefocus(() => {
     if (previous.state !== 'pending' || decision) return
     if (refocused) refresh()
@@ -41,10 +47,7 @@ function RevisionFeedback({ api, previous }: { api: Api, previous: Review }) {
   if (error) return <p role="status">
     Couldn’t check for feedback. <button type="button" className="text" onClick={refresh}>Check again</button>
   </p>
-  if (!decision?.reason) return null
-  return <p className="feedback" role="status">
-    Returned as {decision.reason}.{decision.note && <span dir="auto">{decision.note}</span>}
-  </p>
+  return <Returned decision={decision}/>
 }
 
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
@@ -115,7 +118,7 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
     <p className="hint">{previous ? 'This replaces the earlier version and needs a fresh review.'
       : 'Include the exact words. Leave out private threads and contact details.'}</p>
     <form className="paper inset stack" onChange={checkEdits} onSubmit={submit} autoComplete="off">
-      {previous && <RevisionFeedback api={api} previous={previous}/>}
+      <Returned decision={previous?.decision}/>
       <div className="pair">
         <div><label htmlFor="channel">Channel</label>
           <select id="channel" value={channel} disabled={busy} onChange={event => setChannel(event.target.value as Channel)}>
@@ -128,6 +131,8 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       <div hidden={channel !== 'email'}>
         <label>Subject<input name="subject" disabled={busy || channel !== 'email'} required maxLength={1000} defaultValue={previous?.subject}/></label>
       </div>
+      {/* The writer is usually down here by the time a return arrives. */}
+      {previous && !previous.decision && <LateFeedback api={api} previous={previous}/>}
       <div>
         <div className="row message-label">
           <label htmlFor="body">Message</label>

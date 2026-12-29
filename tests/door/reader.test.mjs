@@ -99,6 +99,7 @@ test('Matching messages keep distinct places through a skip, a break and a retur
   await expect(note).toHaveValue('')
   await tap('Cancel')
   await tap('Approve tone')
+  await expect(page.locator('main h2')).toContainText(/skipped 1\b/)
   await tap('Show skipped messages')
   await current(2, picnic)
 
@@ -157,7 +158,7 @@ test('Matching messages keep distinct places through a skip, a break and a retur
 
 test('writer sees late feedback for the exact post without losing the draft', async t => {
   const { openOwner } = await readerFixture(t, 'Fern')
-  const writer = await openOwner({}, { channel: 'chromium' })
+  const writer = await openOwner({ viewport: { width: 320, height: 568 } }, { channel: 'chromium' })
   const body = writer.getByRole('textbox', { name: 'Message', exact: true })
   const feedback = writer.locator('form .feedback')
   const entry = id => writer.locator('details.entry').filter({ hasText: id })
@@ -269,6 +270,72 @@ test('writer sees late feedback for the exact post without losing the draft', as
   assert.equal(review.id, next.id)
   await expect(writer.getByRole('status')).toHaveCount(0)
   await expect(body).toHaveValue('Everyone is welcome to join.')
+})
+
+test('Opening a History entry never shows a replaced approval as current', async t => {
+  const { ownerPost, openOwner } = await readerFixture(t, 'Moss')
+  async function send(path, data) {
+    const result = await ownerPost(path, data)
+    assert.equal(result.status, 200)
+    return result.json()
+  }
+  let latest
+  async function revise() {
+    const revision = String(Number(latest?.revision ?? 0) + 1)
+    latest = (await send('/api/reviews', {
+      source: 'lapel', sourceId: 'open-day', previousId: latest?.id, revision,
+      sharing: 'owner', channel: 'post', venue: 'Acorn club', context: 'Families new to the club.', body: 'Come along on Sunday.',
+    })).review
+  }
+  const approve = () => send('/api/queue/' + latest.id + '/decision', { choice: 'approve' })
+  await revise()
+  await approve()
+  const page = await openOwner(phone)
+  await page.goto(new URL('/app?view=history', page.url()).href)
+  const list = '**/api/reviews?*'
+  const entries = page.locator('.entry')
+  const states = entries.locator('.state')
+  const first = entries.last()
+  const refresh = page.getByRole('button', { name: 'Refresh' })
+  await expect(states).toHaveText(['Approved'])
+  await revise()
+
+  // Hold the read. The listed approval is out of date and must not show meanwhile.
+  let release
+  const held = new Promise(resolve => {
+    void page.route(list, route => {
+      release = () => route.continue()
+      resolve()
+    }, { times: 1 })
+  })
+  await first.locator('summary').tap()
+  await held
+  await expect(states).not.toHaveText(['Approved'])
+  await expect(first.locator('.feedback')).toHaveCount(0)
+  await release()
+  await expect(states).toHaveText(['Waiting', 'Replaced'])
+  await expect(first.locator('.feedback strong')).toBeVisible()
+
+  // A dropped read clears the page. The next good one shows the replacement.
+  await approve()
+  await refresh.tap()
+  await expect(states).toHaveText(['Approved', 'Replaced'])
+  await revise()
+  await page.route(list, route => route.abort(), { times: 1 })
+  await entries.first().locator('summary').tap()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(states).toHaveCount(0)
+  await refresh.tap()
+  await expect(states).toHaveText(['Waiting', 'Replaced', 'Replaced'])
+
+  // In a filtered list the replaced row goes, with a note where it was.
+  await approve()
+  await page.getByLabel('Review status').selectOption('approved')
+  await expect(states).toHaveText(['Approved'])
+  await revise()
+  await first.locator('summary').tap()
+  await expect(entries).toHaveCount(0)
+  await expect(page.locator('main section').getByRole('status')).toBeVisible()
 })
 
 test('A phone reader can resume mid-note or leave focus on Cancel across a tab switch', async t => {

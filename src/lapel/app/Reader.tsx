@@ -14,6 +14,7 @@ export function Reader({ api, initial, owner }: Props) {
   const [cards, setCards] = useState(initial)
   // We read oldest first. Only the last skip is needed to resume this visit.
   const [lastSkipped, setLastSkipped] = useState('')
+  const [skipped, setSkipped] = useState(0)
   const card = cards[0]
   // Number only messages opened in this visit. A skipped message keeps its number.
   const opened = useRef(new Map<string, number>(card ? [[card.id, 1]] : []))
@@ -52,6 +53,7 @@ export function Reader({ api, initial, owner }: Props) {
     if (!card || busy || uncertain || settled) return
     check.current++
     setLastSkipped(card.id)
+    setSkipped(count => count + 1)
     setError('')
     if (cards.length > 1) advance(cards.slice(1))
     else {
@@ -114,6 +116,7 @@ export function Reader({ api, initial, owner }: Props) {
       if (cards.length) setReceipt('')
       advance(cards)
       setLastSkipped(after)
+      if (!after) setSkipped(0)
       setSettled('')
       setUncertain(false)
     } catch (err) {
@@ -175,7 +178,8 @@ export function Reader({ api, initial, owner }: Props) {
     {!reading && <section className="paper inset stack">
       {settled ? <h2 role="status">{settled}</h2> :
         !error && <h2 role="status">{busy ? 'Checking for messages…' :
-          showSkipped ? 'No more messages to show.' : 'No messages waiting.'}</h2>}
+          showSkipped ? `You skipped ${skipped} ${skipped === 1 ? 'message' : 'messages'}.` : 'No messages waiting.'}</h2>}
+      {showSkipped && !busy && !settled && !error && <p>Skipping doesn’t record a decision.</p>}
       {error && <p role="alert">{error}</p>}
       {!busy && <div className="buttons">
         {showSkipped && <button onClick={showSkipped}>Show skipped messages</button>}
