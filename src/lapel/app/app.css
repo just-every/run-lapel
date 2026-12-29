@@ -39,7 +39,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app summary { color: var(--rer-link); cursor: pointer; font-weight: 550; padding: 12px 0; }
 .lapel-app .account summary { display: flex; gap: 9px; align-items: center; }
 .lapel-app summary::-webkit-details-marker { display: none; }
-.lapel-app :is(.account, .entry, .reference, .returned, .audience) > summary::after {
+.lapel-app :is(.account, .entry, .reference, .returned, .reminder details) > summary::after {
   content: "";
   width: 7px;
   height: 7px;
@@ -87,9 +87,20 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .letter h3 { margin-bottom: 9px; }
 .lapel-app :is(.message, .context p, .context h2, .letter h3, .feedback span) { white-space: pre-wrap; }
 .lapel-app .message { font: 400 clamp(22px, 3vw, 27px)/1.38 var(--serif); letter-spacing: -.015em; }
-.lapel-app .audience { border-top: 1px solid var(--line); }
-.lapel-app .audience summary { padding-inline: var(--gutter); }
 .lapel-app .actions { padding: 17px var(--gutter); border-top: 1px solid var(--line); }
+/* Keep the same line width as the audience at the top of the message. */
+.lapel-app .reminder { background: var(--tint); color: #344b57; padding: 8px; margin: -6px -8px 10px; }
+.lapel-app .reminder strong { font-weight: 600; }
+.lapel-app .reminder p { white-space: pre-wrap; }
+.lapel-app .reminder summary { min-height: 44px; padding: 8px 0; margin-top: -8px; }
+.lapel-app .reminder details[open] + p { display: none; }
+.lapel-app .reminder details:not([open]) + p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow: hidden;
+}
 .lapel-app .actions .row { flex-wrap: wrap; }
 .lapel-app .actions .buttons { align-items: stretch; }
 .lapel-app .actions button { overflow-wrap: break-word; max-width: 100%; line-height: 1.2; }
@@ -198,7 +209,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
   .lapel-app .hint { font-size: 16px; }
   .lapel-app .receipt { margin-top: 16px; }
   .lapel-app .context { padding: 13px var(--gutter); }
-  .lapel-app .context p { font-size: 15px; }
+  .lapel-app .context p, .lapel-app .reminder { font-size: 15px; }
   .lapel-app h2 { font-size: 18px; }
   .lapel-app h3 { font-size: 17px; }
   .lapel-app .letter, .lapel-app .inset { padding: 18px var(--gutter); }
