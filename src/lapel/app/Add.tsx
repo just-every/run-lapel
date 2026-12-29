@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useContext, useState, type FormEvent } from 'react'
 import type { Channel, DraftInput, Review } from '../queue/types'
 import { failure, RequestError, useRead, type Api } from './api'
 import { SharingPicker, SharedWith, useReviewers, type Choice } from './Sharing'
-import { channelNames } from './Message'
+import { channelNames, Company } from './Message'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
 export function Add({ api, previous }: { api: Api, previous?: string | null }) {
@@ -26,6 +26,7 @@ function Revision({ api, id }: { api: Api, id: string }) {
 }
 
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
+  const company = useContext(Company)
   const [sourceId] = useState(() => previous?.sourceId ?? crypto.randomUUID())
   const initialChannel = previous?.channel ?? 'email'
   const [channel, setChannel] = useState<Channel>(initialChannel)
@@ -107,7 +108,13 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       <div hidden={channel !== 'email'}>
         <label>Subject<input name="subject" disabled={busy || channel !== 'email'} required maxLength={1000} defaultValue={previous?.subject}/></label>
       </div>
-      <div><label htmlFor="body">Message</label><textarea id="body" name="body" disabled={busy} rows={5} required maxLength={50000} defaultValue={previous?.body}/></div>
+      <div>
+        <div className="row message-label">
+          <label htmlFor="body">Message</label>
+          {company && <bdi>{company}</bdi>}
+        </div>
+        <textarea id="body" name="body" disabled={busy} rows={5} required maxLength={50000} defaultValue={previous?.body}/>
+      </div>
       <label>Expires <span>(leave blank for 72 hours)</span><input type="datetime-local" name="expiry" disabled={busy}/></label>
       <SharingPicker choice={choice} busy={busy}
         reviewers={{ ...reviewers, refresh: () => { setError(''); reviewers.refresh() } }}

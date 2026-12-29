@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { Card, Reason, Review, Verdict } from '../queue/types'
 import { failure, RequestError, useOnRefocus, useRead, type Api, type Queue } from './api'
-import { Message } from './Message'
+import { Company, Message } from './Message'
 import { recentReturns, ReturnedWork, SettledReview } from './History'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
@@ -192,6 +192,7 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
   card: Card, settled: boolean, disabled: boolean, uncertain: boolean, advanced: boolean, decide: (verdict: Verdict) => void,
   skip: () => void, showSkipped?: () => void, children: ReactNode,
 }) {
+  const company = useContext(Company)
   const [returning, setReturning] = useState(false)
   const [note, setNote] = useState('')
   const [locked, setLocked] = useState(advanced)
@@ -275,7 +276,7 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
 
   return <>
     <Message card={card}>
-      <div className="actions" ref={actions}>
+      <div className="actions" ref={actions} role="group" aria-labelledby={company ? 'review-for' : undefined}>
         {showAudience && <div className="reminder">
           {longContext ? <details>
             <summary className="row">Audience and situation</summary>
@@ -283,6 +284,7 @@ function ReviewCard({ card, settled, disabled, uncertain, advanced, decide, skip
           </details> : <strong>Audience and situation</strong>}
           <p dir="auto">{card.context}</p>
         </div>}
+        {company && <p id="review-for" className="review-for">Reviewing for <bdi>{company}</bdi></p>}
         {returning ? <>
           <div className="row">
             <h3 tabIndex={-1}>Return for edits</h3>

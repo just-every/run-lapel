@@ -23,6 +23,7 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app header { padding: 12px 0; border-bottom: 1px solid var(--rer-border); }
 .lapel-app a { color: var(--rer-link); font-weight: 550; text-decoration: none; }
 .lapel-app .brand {
+  flex-shrink: 0;
   font: var(--rer-wordmark-weight) 29px/1 var(--serif);
   letter-spacing: var(--rer-wordmark-tracking);
   color: var(--rer-text);
@@ -32,7 +33,8 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
   padding-inline-start: 16px;
   margin-left: 6px;
   border-left: 1px solid var(--line);
-  color: var(--rer-muted);
+  font-weight: 550;
+  line-height: 1.3;
   font-size: 16px;
 }
 .lapel-app .account { position: relative; flex-shrink: 0; margin-left: auto; }
@@ -98,6 +100,9 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app :is(.message, .context p, .context h2, .audience p, .letter h3, .feedback span) { white-space: pre-wrap; }
 .lapel-app .message { font: 400 clamp(22px, 3vw, 27px)/1.38 var(--serif); letter-spacing: -.015em; }
 .lapel-app .actions { padding: 17px var(--gutter); border-top: 1px solid var(--line); }
+.lapel-app .review-for { margin-bottom: 8px; font-size: 15px; color: var(--rer-muted); }
+.lapel-app .message-label { flex-wrap: wrap; row-gap: 0; }
+.lapel-app :is(.review-for, .message-label) bdi { display: inline-block; color: #344b57; font-size: 15px; font-weight: 600; }
 /* Keep the same line width as the audience at the top of the message. */
 .lapel-app .reminder { background: var(--tint); color: #344b57; padding: 8px; margin: -6px -8px 10px; }
 .lapel-app .reminder strong { font-weight: 600; }
@@ -237,7 +242,8 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 @media (max-width: 370px) {
   .lapel-app h1 { font-size: 31px; }
   .lapel-app header, .lapel-app .row { flex-wrap: wrap; gap: 5px; }
-  .lapel-app .company { max-width: 34%; }
+  .lapel-app header:has(.company) { row-gap: 0; }
+  .lapel-app .company { order: 1; width: 100%; border: 0; padding: 0 0 5px; }
   .lapel-app .buttons { gap: 7px; }
   .lapel-app .buttons button:not(.text) { font-size: 15px; padding-inline: 6px; }
 }

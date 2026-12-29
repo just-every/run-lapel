@@ -34,12 +34,12 @@ export async function installation(t) {
     signer: { privateKey: pair.privateKey, kid, issuer, installationId },
   }
 
-  async function settings() {
+  async function settings(displayName = 'Workshop') {
     const iat = seconds()
     const settings = await signJws(pair.privateKey, kid, 'rer-business-settings+jwt', {
       v: 1, iss: issuer, aud: origin, sub: installationId, business, email: person.email, owner_id: person.sub,
       jti: randomUUID(), iat, exp: iat + 300, rev: 1,
-      values: { display_name: 'Workshop' }, logo: null, team: null,
+      values: { display_name: displayName }, logo: null, team: null,
     })
     assert.equal((await post('/api/rer/business-settings', { settings })).status, 200)
   }

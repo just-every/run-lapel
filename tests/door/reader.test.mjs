@@ -8,17 +8,18 @@ import { installation } from './installation.mjs'
 
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
 
-async function readerFixture(t, displayName) {
+async function readerFixture(t, displayName, company) {
   const servers = []
   // After hooks run in order. Drain browser requests before the Worker closes.
   t.after(() => Promise.all(servers.map(server => server[Symbol.asyncDispose]())))
-  const { ownerGet, ownerPost, accept } = await installation(t)
+  const { ownerGet, ownerPost, accept, settings } = await installation(t)
+  if (company) await settings(company)
   const invitation = await ownerPost('/api/reviewers', { displayName, email: displayName.toLowerCase() + '@example.invalid' })
   const reader = await accept((await invitation.json()).inviteUrl)
   return {
     ownerGet, ownerPost,
     openReader: (options, launch) => openPage(t, servers, reader, options, launch),
-    openOwner: () => openPage(t, servers, { get: ownerGet, post: ownerPost }),
+    openOwner: options => openPage(t, servers, { get: ownerGet, post: ownerPost }, options),
   }
 }
 
@@ -155,7 +156,8 @@ test('Matching messages keep distinct places through a skip, a break and a retur
 })
 
 test('A phone reader can resume mid-note or leave focus on Cancel across a tab switch', async t => {
-  const { ownerPost, openReader } = await readerFixture(t, 'Ash')
+  const company = 'Juniper Tutoring Workshop'
+  const { ownerPost, openReader } = await readerFixture(t, 'Ash', company)
   const result = await ownerPost('/api/reviews', {
     source: 'lapel', sourceId: 'class', revision: '1', sharing: 'reviewers', channel: 'post',
     venue: 'Acorn club', context: 'New members nervous about their first class.', body: 'Try to keep up!',
@@ -179,6 +181,8 @@ test('A phone reader can resume mid-note or leave focus on Cancel across a tab s
     assert.equal(response.status(), 200)
     assert.equal((await response.json()).cards[0].id, review.id)
     assert.equal(await page.evaluate(() => document.hasFocus()), true)
+    await expect(page).toHaveTitle(company + ' · Lapel')
+    await expect(page.locator('.actions').getByText(company, { exact: true })).toBeInViewport({ ratio: 1 })
     await other.close()
   }
 
@@ -208,6 +212,58 @@ test('A phone reader can resume mid-note or leave focus on Cancel across a tab s
   await expect(note).toHaveValue('Too harsh for beginners.')
   await page.keyboard.press('Enter')
   await expect(returnButton).toBeFocused()
+})
+
+test('The same joke at two workshops keeps the business in view through a return and rewrite', async t => {
+  const comedy = 'Juniper Comedy Workshop'
+  const joke = 'Try to keep up!'
+  const body = 'Bring a notebook. '.repeat(65) + joke
+  for (const company of [comedy, 'Juniper Tutoring Workshop']) {
+    const { openReader, openOwner, ownerPost } = await readerFixture(t, 'Willow', company)
+    const result = await ownerPost('/api/reviews', {
+      source: 'lapel', sourceId: 'welcome', revision: '1', sharing: 'reviewers', channel: 'post',
+      venue: 'Workshop team', context: 'Adults joining their first evening class.', body,
+    })
+    assert.equal(result.status, 200)
+    await result.body.cancel()
+    const page = await openReader(phone)
+    const tap = name => page.getByRole('button', { name, exact: true }).tap()
+    const actions = page.getByRole('group', { name: 'Reviewing for ' + company })
+    const business = actions.getByText(company, { exact: true })
+    async function atDecision(words) {
+      await expect(page.locator('.message')).toHaveText(words)
+      await page.keyboard.press('End')
+      await expect(actions.getByRole('button', { name: 'Approve tone' })).toBeInViewport({ ratio: 1 })
+      await expect(business).toBeInViewport({ ratio: 1 })
+      await expect(page).toHaveTitle(company + ' · Lapel')
+    }
+    await expect(page.locator('header')).toContainText(company)
+    await atDecision(body)
+    await page.reload()
+    await atDecision(body)
+    if (company !== comedy) {
+      await tap('Return…')
+      await expect(business).toBeInViewport({ ratio: 1 })
+      const note = 'The joke could embarrass a new student.'
+      await page.getByRole('textbox', { name: /Note for the writer/ }).fill(note)
+      await tap('Return as unprofessional')
+      await expect(page.getByText('No messages waiting.')).toBeVisible()
+      const owner = await openOwner(phone)
+      await owner.getByRole('link', { name: 'Revise message' }).tap()
+      await expect(owner.locator('form .feedback')).toContainText(note)
+      const rewrite = body.replace(joke, 'We’ll take it step by step.')
+      await owner.getByLabel('Message', { exact: true }).fill(rewrite)
+      await expect(owner.locator('form').getByText(company, { exact: true })).toBeInViewport({ ratio: 1 })
+      await owner.getByLabel('Who can review this version?').selectOption('reviewers')
+      await owner.getByRole('button', { name: 'Submit revision' }).tap()
+      await expect(owner.getByText('Revision submitted.')).toBeVisible()
+      await tap('Check again')
+      await atDecision(rewrite)
+      await expect(page.locator('main')).not.toContainText(note)
+    }
+    await tap('Approve tone')
+    await expect(page.getByText(/Tone approved for message/)).toBeVisible()
+  }
 })
 
 test('A reader keeps the current audience in view when deciding and writing after a break', async t => {

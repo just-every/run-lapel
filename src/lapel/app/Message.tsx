@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { createContext, type ReactNode } from 'react'
 import type { Card, Channel } from '../queue/types'
+
+export const Company = createContext('')
 
 export const channelNames: Record<Channel, string> = {
   email: 'Email', post: 'Social post', reply: 'Reply', dm: 'Direct message',

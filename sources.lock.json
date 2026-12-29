@@ -761,7 +761,7 @@
       "executable": false
     },
     "src/lapel/app/Add.tsx": {
-      "sha256": "ac8d8f03c29d0ec66d6067ab936fa0477d76a1706956c2a1eeffa66fe09ac569",
+      "sha256": "67f5ec94f4f4b42fa5e26f39bf490514cb85dbc9d0dfc57c3021484039cdb3cb",
       "executable": false
     },
     "src/lapel/app/api.ts": {
@@ -769,7 +769,7 @@
       "executable": false
     },
     "src/lapel/app/app.css": {
-      "sha256": "cdd8a73e150ec59d7860ae3832959539adba05afc5996d2f8273cad51ea52c83",
+      "sha256": "34d9a36fe24d26391742b3efed7caca4ab2e7456585009bee43004fb2c77b266",
       "executable": false
     },
     "src/lapel/app/History.tsx": {
@@ -777,15 +777,15 @@
       "executable": false
     },
     "src/lapel/app/index.tsx": {
-      "sha256": "4e204fcb584e4eb4288a7a41dc49a875c2890b9afefc995000610b5ecfafdb99",
+      "sha256": "0b9f8cee7d20ccb9dff266d53c76a7ca2ebb24614b4bdc120aa280fc62fffc60",
       "executable": false
     },
     "src/lapel/app/Message.tsx": {
-      "sha256": "b8b54adaba78863483c16724da340278b5bc6bdefeb63324938840bc8c2c449d",
+      "sha256": "9824d21990f9b79812cdb883f739e868ff50b1564e5cc4b5272402dbc6ec1d8d",
       "executable": false
     },
     "src/lapel/app/Reader.tsx": {
-      "sha256": "f06da00d1ad3506185a6610d01f3e1e94eb499bb40dff0aec8ee6fadefa2c641",
+      "sha256": "cf9d4d60917412c158e6f8a11ecc010eeed5a9e687a0012ae677bad73d330a8b",
       "executable": false
     },
     "src/lapel/app/Reviewers.tsx": {
@@ -2449,7 +2449,7 @@
       "executable": false
     },
     "tests/door/installation.mjs": {
-      "sha256": "c496971d45e760e19a06d3199e303f12bdfb6b651fe38d6d29d302fcb1dccf3f",
+      "sha256": "71013256251d06cbe8f36ffb259cc2754c5dd00fe33899471ec76fff28c23215",
       "executable": false
     },
     "tests/door/people.test.mjs": {
@@ -2461,7 +2461,7 @@
       "executable": false
     },
     "tests/door/reader.test.mjs": {
-      "sha256": "d743cfcbe2bcb94b655be59a658f244ba555835ddeeaf5f2c9a79cb25f109b2e",
+      "sha256": "94ca244b7bb0aae7c0bd5c87ad187be5d44b92f0e55852beade63e3957e56e3f",
       "executable": false
     },
     "tests/incremental-typecheck.test.mjs": {

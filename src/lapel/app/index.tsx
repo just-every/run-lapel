@@ -5,6 +5,7 @@ import { Reader } from './Reader'
 import { Reviewers } from './Reviewers'
 import { History } from './History'
 import { Add } from './Add'
+import { Company } from './Message'
 import './app.css'
 
 export default function Lapel() {
@@ -21,6 +22,14 @@ export default function Lapel() {
   }, [])
 
   const queue = ended ? undefined : value
+  const company = queue && queue.company.toLowerCase() !== 'lapel' ? queue.company : ''
+  useEffect(() => {
+    const original = document.title
+    if (!company || company === original) return
+    document.title = `${company} · ${original}`
+    return () => { document.title = original }
+  }, [company])
+
   const owner = queue?.me.kind === 'owner'
   const params = queue ? new URLSearchParams(window.location.search) : null
   const view = owner ? params?.get('view') : null
@@ -28,7 +37,7 @@ export default function Lapel() {
     <header>
       <a className="brand" href="/app"><img src="/brand/mark.svg" width="32" height="32" alt=""/>Lapel</a>
       {queue && <>
-        {queue.company.toLowerCase() !== 'lapel' && <span className="company">{queue.company}</span>}
+        {company && <bdi className="company">{company}</bdi>}
         <Account owner={owner} api={api} onLeave={() => setEnded(204)} />
       </>}
     </header>
@@ -39,13 +48,13 @@ export default function Lapel() {
         {ended === 403 ? <SignOut /> : <a href="/signin">Sign in</a>}
       </section> : error ? <section className="stack">
         <p role="alert">{error}</p><button onClick={refresh}>Try again</button>
-      </section> : !queue ? <p role="status">Opening reviews…</p> : <>
+      </section> : !queue ? <p role="status">Opening reviews…</p> : <Company value={company}>
         {view && <a className="back" href="/app">← Back to reviews</a>}
         {view === 'reviewers' ? <Reviewers api={api}/> :
           view === 'history' ? <History api={api} returned={params?.get('state') === 'returned'}/> :
           view === 'add' ? <Add api={api} previous={params?.get('previous')}/> :
           <Reader api={api} initial={queue.cards} owner={owner}/>}
-      </>}
+      </Company>}
     </main>
   </div>
 }
