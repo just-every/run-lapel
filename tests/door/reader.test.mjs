@@ -19,7 +19,7 @@ async function readerFixture(t, displayName, company) {
   return {
     ownerGet, ownerPost,
     openReader: (options, launch) => openPage(t, servers, reader, options, launch),
-    openOwner: options => openPage(t, servers, { get: ownerGet, post: ownerPost }, options),
+    openOwner: (options, launch) => openPage(t, servers, { get: ownerGet, post: ownerPost }, options, launch),
   }
 }
 
@@ -153,6 +153,122 @@ test('Matching messages keep distinct places through a skip, a break and a retur
   await page.getByText('Account', { exact: true }).tap()
   await tap('Sign out')
   await expect(page).toHaveURL(/\/signin$/)
+})
+
+test('writer sees late feedback for the exact post without losing the draft', async t => {
+  const { openOwner } = await readerFixture(t, 'Fern')
+  const writer = await openOwner({}, { channel: 'chromium' })
+  const body = writer.getByRole('textbox', { name: 'Message', exact: true })
+  const feedback = writer.locator('form .feedback')
+  const entry = id => writer.locator('details.entry').filter({ hasText: id })
+  const link = name => writer.locator('main').getByRole('link', { name, exact: true })
+
+  async function submit(name) {
+    const saved = writer.waitForResponse('**/api/reviews')
+    await writer.getByRole('button', { name }).click()
+    const { review } = await (await saved).json()
+    assert.equal(review.sharing, 'owner')
+    return review
+  }
+
+  async function add(ending) {
+    await writer.getByLabel('Channel').selectOption('post')
+    await writer.getByLabel('Sender or platform').fill('Lantern club')
+    await writer.getByLabel('Audience and situation').fill('First-time makers joining a workshop.')
+    await body.fill('Join us at the lantern workshop. ' + ending)
+    return submit('Add for review')
+  }
+
+  async function revise(review) {
+    const row = entry(review.id)
+    await expect(row.locator('summary')).toContainText('Waiting')
+    await row.locator('summary').click()
+    await expect(row.locator('.message')).toHaveText(review.body)
+    await expect(row.locator('.feedback')).toHaveCount(0)
+    await row.getByRole('link', { name: 'Revise message' }).click()
+    await expect(body).toHaveValue(review.body)
+    await expect(feedback).toHaveCount(0)
+    // Turn off Playwright's focus emulation after navigating to this revision.
+    const session = await writer.context().newCDPSession(writer)
+    await session.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+  }
+
+  await link('Add message').click()
+  const original = await add('Keep up or stay home!')
+  await link('Add another').click()
+  const other = await add('Latecomers are hopeless!')
+  await link('History').click()
+  await revise(original)
+  const draft = 'Come make a lantern with us!'
+  await body.fill(draft)
+  await writer.keyboard.press('ArrowLeft')
+
+  // The same owner returns both private posts, the newer lookalike last.
+  const reader = await writer.context().newPage()
+  await reader.bringToFront()
+  assert.equal(await writer.evaluate(() => document.hasFocus()), false)
+  await reader.goto(new URL('/app', writer.url()).href)
+  const note = 'Let beginners know they can work at their own pace.'
+  const unrelated = 'Drop the comment about late arrivals.'
+  async function returnPost(post, reason, message) {
+    await expect(reader.locator('.message')).toHaveText(post.body)
+    await reader.getByRole('button', { name: 'Return…' }).click()
+    await reader.getByLabel(/Note for the writer/).fill(message)
+    await reader.getByRole('button', { name: 'Return as ' + reason }).click()
+  }
+  await returnPost(original, 'unprofessional', note)
+  await returnPost(other, 'offensive', unrelated)
+  await expect(reader.getByText('No messages waiting.')).toBeVisible()
+
+  await writer.bringToFront()
+  assert.equal(await writer.evaluate(() => document.hasFocus()), true)
+  await expect(feedback).toContainText('Returned as unprofessional.')
+  await expect(feedback.locator('span')).toHaveText(note)
+  await expect(feedback).toBeInViewport({ ratio: 1 })
+  await expect(writer.locator('main')).not.toContainText(unrelated)
+  await expect(body).toBeFocused()
+  await expect(body).toBeInViewport()
+  await expect(body).toHaveValue(draft)
+  await writer.keyboard.type(' at your own pace')
+  const revised = 'Come make a lantern with us at your own pace!'
+  await expect(body).toHaveValue(revised)
+  const next = await submit('Submit revision')
+  assert.notEqual(next.id, original.id)
+  assert.equal(next.sourceId, original.sourceId)
+  assert.equal(next.previousId, original.id)
+  assert.equal(next.revision, '2')
+  assert.equal(next.body, revised)
+  t.diagnostic(`Original ${original.id}, similar post ${other.id}, revision ${next.id}`)
+
+  await link('History').click()
+  const first = entry(original.id)
+  await expect(entry(other.id).locator('.feedback span')).toHaveText(unrelated)
+  await expect(first.locator('summary')).toContainText('Replaced')
+  await first.locator('summary').click()
+  await expect(first.locator('.message')).toHaveText(original.body)
+  await expect(first.locator('.feedback')).toContainText('returned it as unprofessional')
+  await expect(first.locator('.feedback span')).toHaveText(note)
+  await revise(next)
+
+  // A failed check on the waiting revision must preserve the selection too.
+  await body.fill('Everyone is welcome!')
+  await writer.keyboard.press('Shift+ArrowLeft')
+  await reader.bringToFront()
+  const path = '**/api/reviews/' + next.id
+  await writer.route(path, route => route.abort())
+  await writer.bringToFront()
+  await expect(writer.getByRole('status')).toContainText('Couldn’t check for feedback.')
+  await expect(body).toBeFocused()
+  await expect(body).toHaveValue('Everyone is welcome!')
+  await writer.keyboard.type(' to join.')
+  await expect(body).toHaveValue('Everyone is welcome to join.')
+  await writer.unroute(path)
+  const retry = writer.waitForResponse(path)
+  await writer.getByRole('button', { name: 'Check again' }).click()
+  const { review } = await (await retry).json()
+  assert.equal(review.id, next.id)
+  await expect(writer.getByRole('status')).toHaveCount(0)
+  await expect(body).toHaveValue('Everyone is welcome to join.')
 })
 
 test('A phone reader can resume mid-note or leave focus on Cancel across a tab switch', async t => {
