@@ -44,6 +44,15 @@ async function openPage(t, servers, reader, options = {}, launch = {}) {
   return page
 }
 
+// Hold the next read of this path, as a slow connection would.
+async function holdNext(page, path) {
+  const held = new Promise(resolve => {
+    void page.route(path, route => resolve(() => route.continue()), { times: 1 })
+  })
+  await page.waitForRequest(path)
+  return held
+}
+
 test('Matching messages keep distinct places through a skip, a break and a return to the writer', async t => {
   const { ownerGet, ownerPost, openReader, openOwner } = await readerFixture(t, 'Brook')
   const picnic = 'Visitors to the club picnic.'
@@ -203,6 +212,9 @@ test('writer sees late feedback for the exact post without losing the draft', as
   const draft = 'Come make a lantern with us!'
   await body.fill(draft)
   await writer.keyboard.press('ArrowLeft')
+  // About what a phone keyboard leaves. The note must not push the message out of view.
+  await writer.setViewportSize({ width: 320, height: 340 })
+  await body.scrollIntoViewIfNeeded()
 
   // The same owner returns both private posts, the newer lookalike last.
   const reader = await writer.context().newPage()
@@ -212,7 +224,7 @@ test('writer sees late feedback for the exact post without losing the draft', as
   const note = 'Let beginners know they can work at their own pace.'
   const unrelated = 'Drop the comment about late arrivals.'
   async function returnPost(post, reason, message) {
-    await expect(reader.locator('.message')).toHaveText(post.body)
+    await expect(reader.getByRole('article', { name: 'Message' }).locator('.message')).toHaveText(post.body)
     await reader.getByRole('button', { name: 'Return…' }).click()
     await reader.getByLabel(/Note for the writer/).fill(message)
     await reader.getByRole('button', { name: 'Return as ' + reason }).click()
@@ -228,9 +240,9 @@ test('writer sees late feedback for the exact post without losing the draft', as
   await expect(feedback).toBeInViewport({ ratio: 1 })
   await expect(writer.locator('main')).not.toContainText(unrelated)
   await expect(body).toBeFocused()
-  await expect(body).toBeInViewport()
+  await expect(body).toBeInViewport({ ratio: .95 })
   await expect(body).toHaveValue(draft)
-  await writer.keyboard.type(' at your own pace')
+  await writer.keyboard.type(' at your own pace', { delay: 80 })
   const revised = 'Come make a lantern with us at your own pace!'
   await expect(body).toHaveValue(revised)
   const next = await submit('Submit revision')
@@ -270,9 +282,33 @@ test('writer sees late feedback for the exact post without losing the draft', as
   assert.equal(review.id, next.id)
   await expect(writer.getByRole('status')).toHaveCount(0)
   await expect(body).toHaveValue('Everyone is welcome to join.')
+
+  // A slow check holds the revision. The note it brings has to be seen first.
+  await reader.bringToFront()
+  await reader.getByRole('button', { name: 'Check again' }).click()
+  await returnPost(next, 'offensive', unrelated)
+  let posts = 0
+  writer.on('request', request => { if (request.method() === 'POST') posts++ })
+  const held = holdNext(writer, path)
+  await writer.bringToFront()
+  const release = await held
+  const send = writer.locator('form button.primary')
+  await send.click()
+  await expect(send).toBeDisabled()
+  await release()
+  await expect(feedback.locator('span')).toHaveText(unrelated)
+  await expect(feedback).toBeInViewport({ ratio: 1 })
+  await expect(send).toBeEnabled()
+  assert.equal(posts, 0)
+  await expect(body).toHaveValue('Everyone is welcome to join.')
+  await body.press('End')
+  await writer.keyboard.type(' Come as you are.', { delay: 80 })
+  await send.click()
+  await expect(writer.getByText('Revision submitted.')).toBeVisible()
+  assert.equal(posts, 1)
 })
 
-test('Opening a History entry never shows a replaced approval as current', async t => {
+test('Opening or returning to a History entry never shows a replaced approval as current', async t => {
   const { ownerPost, openOwner } = await readerFixture(t, 'Moss')
   async function send(path, data) {
     const result = await ownerPost(path, data)
@@ -301,32 +337,42 @@ test('Opening a History entry never shows a replaced approval as current', async
   await revise()
 
   // Hold the read. The listed approval is out of date and must not show meanwhile.
-  let release
-  const held = new Promise(resolve => {
-    void page.route(list, route => {
-      release = () => route.continue()
-      resolve()
-    }, { times: 1 })
-  })
+  const held = holdNext(page, list)
   await first.locator('summary').tap()
-  await held
+  const release = await held
   await expect(states).not.toHaveText(['Approved'])
   await expect(first.locator('.feedback')).toHaveCount(0)
   await release()
   await expect(states).toHaveText(['Waiting', 'Replaced'])
   await expect(first.locator('.feedback strong')).toBeVisible()
 
-  // A dropped read clears the page. The next good one shows the replacement.
+  // The same goes for an approval left open while the owner was in another tab.
   await approve()
   await refresh.tap()
   await expect(states).toHaveText(['Approved', 'Replaced'])
+  await entries.first().locator('summary').tap()
+  const approval = entries.first().locator('.feedback')
+  await expect(approval).toBeVisible()
+  await revise()
+  const again = holdNext(page, list)
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const land = await again
+  await expect(states.first()).not.toHaveText('Approved')
+  await expect(approval).toHaveCount(0)
+  await land()
+  await expect(states).toHaveText(['Waiting', 'Replaced', 'Replaced'])
+
+  // A dropped read clears the page. The next good one shows the replacement.
+  await approve()
+  await refresh.tap()
+  await expect(states).toHaveText(['Approved', 'Replaced', 'Replaced'])
   await revise()
   await page.route(list, route => route.abort(), { times: 1 })
   await entries.first().locator('summary').tap()
   await expect(page.getByRole('alert')).toBeVisible()
   await expect(states).toHaveCount(0)
   await refresh.tap()
-  await expect(states).toHaveText(['Waiting', 'Replaced', 'Replaced'])
+  await expect(states).toHaveText(['Waiting', 'Replaced', 'Replaced', 'Replaced'])
 
   // In a filtered list the replaced row goes, with a note where it was.
   await approve()

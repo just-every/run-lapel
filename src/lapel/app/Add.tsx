@@ -1,6 +1,7 @@
-import { useContext, useState, type FormEvent } from 'react'
+import { useContext, useEffect, useState, type FormEvent } from 'react'
 import type { Channel, DraftInput, Review } from '../queue/types'
-import { failure, RequestError, useOnRefocus, useRead, type Api } from './api'
+import { failure, RequestError, useRead, type Api } from './api'
+import { LateFeedback, reviewPath, useLateFeedback } from './LateFeedback'
 import { SharingPicker, SharedWith, useReviewers, type Choice } from './Sharing'
 import { channelNames, Company } from './Message'
 import { useUnsavedChanges } from './useUnsavedChanges'
@@ -12,8 +13,6 @@ export function Add({ api, previous }: { api: Api, previous?: string | null }) {
 export function mayRevise(review: Review) {
   return review.source === 'lapel' && !['superseded', 'withdrawn'].includes(review.state)
 }
-
-const reviewPath = (id: string) => '/api/reviews/' + encodeURIComponent(id)
 
 function Revision({ api, id }: { api: Api, id: string }) {
   const { value, error, refresh } = useRead<{ review: Review }>(api, reviewPath(id))
@@ -33,23 +32,6 @@ function Returned({ decision }: { decision: Review['decision'] }) {
   </p>
 }
 
-function LateFeedback({ api, previous }: { api: Api, previous: Review }) {
-  // Keep background reads separate from the one that opened the form. A failed
-  // check must leave the writer's fields, selection and focus in place.
-  const [refocused, setRefocused] = useState(false)
-  const { value, error, refresh } = useRead<{ review: Review }>(api, refocused ? reviewPath(previous.id) : null)
-  const decision = value?.review.decision
-  useOnRefocus(() => {
-    if (previous.state !== 'pending' || decision) return
-    if (refocused) refresh()
-    else setRefocused(true)
-  })
-  if (error) return <p role="status">
-    Couldn’t check for feedback. <button type="button" className="text" onClick={refresh}>Check again</button>
-  </p>
-  return <Returned decision={decision}/>
-}
-
 function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
   const company = useContext(Company)
   const [sourceId] = useState(() => previous?.sourceId ?? crypto.randomUUID())
@@ -57,11 +39,14 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
   const [channel, setChannel] = useState<Channel>(initialChannel)
   const [choice, setChoice] = useState<Choice>({ sharing: 'owner' })
   const [edited, setEdited] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [held, setHeld] = useState<DraftInput>()
+  const busy = sending || !!held
   const [error, setError] = useState('')
   const [saved, setSaved] = useState<Review>()
   const dirty = edited || channel !== initialChannel || choice.sharing !== 'owner'
   useUnsavedChanges(!saved && dirty, 'Discard your unsaved changes to this message and leave this page?')
+  const late = useLateFeedback(api, previous)
   const reviewers = useReviewers(api, choice.sharing !== 'owner')
   const selected = reviewers.active?.some(person => person.reviewerGrant === choice.reviewerGrant)
   const ready = !busy && (choice.sharing === 'owner' ||
@@ -75,9 +60,10 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
     setEdited(Array.from(fields).some(field => field.value !== field.defaultValue || field.validity.badInput))
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!ready) return
+    if (late.unread && !late.checking) return late.stop()
     const data = new FormData(event.currentTarget)
     const field = (name: string) => String(data.get(name) ?? '')
     const expiresAt = field('expiry') ? new Date(field('expiry')).getTime() : undefined
@@ -89,8 +75,21 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       subject: field('subject') || undefined, body: field('body'),
       ...choice, expiresAt,
     }
-    setBusy(true)
     setError('')
+    if (late.checking) setHeld(draft)
+    else void send(draft)
+  }
+
+  // A revision submitted during a check goes once the check finds nothing to read.
+  useEffect(() => {
+    if (!held || late.checking) return
+    setHeld(undefined)
+    if (late.note || late.failed) late.stop()
+    else void send(held)
+  }, [held, late.checking])
+
+  async function send(draft: DraftInput) {
+    setSending(true)
     try {
       const { review } = await api<{ review: Review }>('/api/reviews', 'POST', draft)
       setSaved(review)
@@ -100,7 +99,7 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
         ? 'This version is already on file. Check the latest message in history before revising it.'
         : failure(err))
       if (choice.sharing !== 'owner') reviewers.refresh()
-      setBusy(false)
+      setSending(false)
     }
   }
 
@@ -131,9 +130,9 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
       <div hidden={channel !== 'email'}>
         <label>Subject<input name="subject" disabled={busy || channel !== 'email'} required maxLength={1000} defaultValue={previous?.subject}/></label>
       </div>
-      {/* The writer is usually down here by the time a return arrives. */}
-      {previous && !previous.decision && <LateFeedback api={api} previous={previous}/>}
       <div>
+        {/* The writer is usually down here by the time a return arrives. */}
+        <LateFeedback {...late}/>
         <div className="row message-label">
           <label htmlFor="body">Message</label>
           {company && <bdi>{company}</bdi>}
@@ -145,7 +144,9 @@ function DraftForm({ api, previous }: { api: Api, previous?: Review }) {
         reviewers={{ ...reviewers, refresh: () => { setError(''); reviewers.refresh() } }}
         change={next => { setError(''); setChoice(next) }}/>
       {problem && <p role="alert">{problem} <a href="/app?view=history">History</a></p>}
-      <button className="primary" disabled={!ready}>{previous ? 'Submit revision' : 'Add for review'}</button>
+      <button className="primary" disabled={!ready}><span aria-live="polite">
+        {held || late.checking === 'slow' ? 'Checking for feedback…' : late.offscreen ? 'See feedback first' : previous ? 'Submit revision' : 'Add for review'}
+      </span></button>
     </form>
   </>
 }

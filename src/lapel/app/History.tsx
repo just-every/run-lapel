@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Review } from '../queue/types'
 import type { Person } from '../people'
-import { dateTime, failure, useOnRefocus, useRead, type Api } from './api'
+import { dateTime, failure, useOnRefocus, useRead, type Api, type Checking } from './api'
 import { mayRevise } from './Add'
 import { SharedWith, useReviewers } from './Sharing'
 import { channelNames, Message } from './Message'
@@ -38,9 +38,16 @@ function excerpt(text: string, bothEnds = false) {
   return start + ' … ' + end
 }
 
-function Summary({ review, checking }: { review: Review, checking?: boolean }) {
+// While a newer read is pending, the listed copy may already be out of date.
+type Listed = { review: Review, checking: Checking }
+
+function State({ review, checking }: Listed) {
+  return <span className="state">{checking ? checking === 'slow' && 'Checking…' : labels[review.state]}</span>
+}
+
+function Summary({ review, checking }: Listed) {
   return <summary>
-    <span className="row"><strong>{review.venue}</strong><span className="state">{checking ? 'Checking…' : labels[review.state]}</span></span>
+    <span className="row"><strong>{review.venue}</strong><State review={review} checking={checking}/></span>
     <span className="meta">
       {channelNames[review.channel]} · {dateTime(review.createdAt)}
       {review.decision && <> · Reviewed by <bdi>{review.decision.by}</bdi></>}
@@ -52,8 +59,15 @@ function Summary({ review, checking }: { review: Review, checking?: boolean }) {
   </summary>
 }
 
-function Decision({ review: { decision, state } }: { review: Review }) {
-  return decision && <p className="feedback">
+function Decision({ review: { decision, state }, checking }: Listed) {
+  const height = useRef(0)
+  if (!decision) return null
+  // An approval may no longer stand, so don't show it until the read lands. A return
+  // note stays for the writer to work from. Hold the space so nothing below moves.
+  if (checking && state === 'approved') return <p className="recheck" role="status" style={{ minHeight: height.current }}>
+    {checking === 'slow' && 'Checking this version…'}
+  </p>
+  return <p className="feedback" ref={box => { if (box) height.current = box.getBoundingClientRect().height }}>
     {state !== 'approved' && state !== 'returned' && <strong>Past decision · </strong>}
     <bdi>{decision.by}</bdi> {decision.choice === 'return' ? 'returned it as ' + decision.reason : 'approved the tone'} · {dateTime(decision.at)}
     {decision.note && <span dir="auto">{decision.note}</span>}
@@ -74,17 +88,17 @@ function FeedbackAudience({ context }: { context: string }) {
   </div>
 }
 
-function Feedback({ review, inList = false }: { review: Review, inList?: boolean }) {
+function Feedback({ review, checking, inList = false }: Listed & { inList?: boolean }) {
   return <>
     {!inList && <div>
-      <p className="meta"><bdi>{review.venue}</bdi> · {channelNames[review.channel]} · {labels[review.state]}</p>
+      <p className="meta"><bdi>{review.venue}</bdi> · {channelNames[review.channel]} · <State review={review} checking={checking}/></p>
       <FeedbackAudience context={review.context}/>
       {review.subject && <h3 dir="auto">{excerpt(review.subject)}</h3>}
       <p dir="auto">{excerpt(review.body, review.state === 'returned')}</p>
       <Origin review={review}/>
     </div>}
     {review.source === 'lapel' && <p className="meta"><ReviewId review={review}/></p>}
-    <Decision review={review}/>
+    <Decision review={review} checking={checking}/>
     {inList && <Message card={review}/>}
     {review.state === 'returned' && <>
       {review.source !== 'lapel' && <p>Revise this message and request a fresh review in the source app.</p>}
@@ -95,15 +109,17 @@ function Feedback({ review, inList = false }: { review: Review, inList?: boolean
 
 export function SettledReview({ api, id }: { api: Api, id: string }) {
   // Returns are listed by submission order. The newest one can be a different draft.
-  const { value, error, refresh } = useRead<{ review: Review }>(api, '/api/reviews/' + encodeURIComponent(id))
-  useOnRefocus(refresh)
-  return <section className="settled paper inset stack" aria-live="polite">
+  const { value, error, checking, refresh, leave } = useRead<{ review: Review }>(api, '/api/reviews/' + encodeURIComponent(id))
+  useOnRefocus(refresh, leave)
+  return <section className="settled paper inset stack" aria-live="polite" aria-busy={!!checking}>
     {error ? <p>Couldn’t check this review. <a href="/app?view=history">View history</a></p> :
-      value ? <Feedback review={value.review}/> : <p>Checking this review…</p>}
+      value ? <Feedback review={value.review} checking={checking}/> : <p>Checking this review…</p>}
   </section>
 }
 
-export function ReturnedWork({ reviews, error, compact }: { reviews?: Review[], error: string, compact: boolean }) {
+export function ReturnedWork({ reviews, error, checking, compact }: {
+  reviews?: Review[], error: string, checking: Checking, compact: boolean
+}) {
   if (error) return <p className="aside">Couldn’t check for returns. {allReturns}</p>
   if (!reviews?.length) return null
   const multiple = reviews.length > 1
@@ -111,11 +127,11 @@ export function ReturnedWork({ reviews, error, compact }: { reviews?: Review[], 
     {!compact && <h2>Returned for revision</h2>}
     {multiple ? <>
       {reviews.map(review => <details key={review.id} className="entry" name="feedback">
-        <Summary review={review}/>
-        <div className="record stack"><Feedback review={review} inList/></div>
+        <Summary review={review} checking={checking}/>
+        <div className="record stack"><Feedback review={review} checking={checking} inList/></div>
       </details>)}
       <div className="buttons">{allReturns}</div>
-    </> : <Feedback review={reviews[0]}/>}
+    </> : <Feedback review={reviews[0]} checking={checking}/>}
   </>
   return compact ? <details key={multiple ? 'list' : reviews[0].id} className="returned">
     <summary className="row">{multiple ? 'Feedback on returned messages' : 'Feedback on a returned message'}</summary>
@@ -152,7 +168,7 @@ export function History({ api, returned }: { api: Api, returned: boolean }) {
 function Page({ api, path, filtered, newer, older }: {
   api: Api, path: string, filtered: boolean, newer?: () => void, older: (id: string) => void
 }) {
-  const { value, error, refresh } = useRead<{ reviews: Review[] }>(api, path)
+  const { value, error, checking, refresh, leave } = useRead<{ reviews: Review[] }>(api, path)
   const reviews = value?.reviews
   const [opened, setOpened] = useState({ id: '', index: 0 })
   const { active, refresh: refreshPeople } = useReviewers(api, !!reviews?.some(review => review.sharing === 'named'))
@@ -160,8 +176,8 @@ function Page({ api, path, filtered, newer, older }: {
     refresh()
     refreshPeople()
   }
-  useOnRefocus(refreshPage)
-  const entries = reviews?.map((review, index) => <Entry key={review.id} api={api} review={review}
+  useOnRefocus(refreshPage, leave)
+  const entries = reviews?.map((review, index) => <Entry key={review.id} api={api} review={review} checking={checking}
     refresh={refresh} active={active} onOpen={() => setOpened({ id: review.id, index })}/>)
   // A decision or replacement can take the opened row out of a filtered list. Say so where it was.
   if (entries && opened.id && !reviews?.some(review => review.id === opened.id)) {
@@ -180,26 +196,21 @@ function Page({ api, path, filtered, newer, older }: {
   </section>
 }
 
-type RecordProps = { api: Api, review: Review, refresh: () => void, active?: Person[] }
+type RecordProps = Listed & { api: Api, refresh: () => void, active?: Person[] }
 
 function Entry({ onOpen, ...props }: RecordProps & { onOpen: () => void }) {
-  const { review, refresh } = props
-  // Opening a row reads the page again, so its replacement can appear too. Until
-  // that read lands, the listed copy may be out of date. Show no decision from it.
-  const [listed, setListed] = useState<Review>()
-  const checking = listed === review
+  // Opening a row reads the page again, so its replacement can appear too.
   return <details className="entry" onToggle={event => {
     if (event.target !== event.currentTarget || !event.currentTarget.open) return
-    setListed(review)
     onOpen()
-    refresh()
+    props.refresh()
   }}>
-    <Summary review={review} checking={checking}/>
-    {checking ? <p role="status">Checking this version…</p> : <RecordView {...props}/>}
+    <Summary {...props}/>
+    <RecordView {...props}/>
   </details>
 }
 
-function RecordView({ api, review, refresh, active }: RecordProps) {
+function RecordView({ api, review, checking, refresh, active }: RecordProps) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -224,7 +235,7 @@ function RecordView({ api, review, refresh, active }: RecordProps) {
       <br/><ReviewId review={review}/>
       <br/>{review.state === 'expired' ? 'Expired' : 'Expiry'} {dateTime(review.expiresAt)}
     </p>
-    <Decision review={review}/>
+    <Decision review={review} checking={checking}/>
     {outcome && <p>Reported outcome · {outcome.result} · {dateTime(outcome.at)}</p>}
     {review.source !== 'lapel' && review.state !== 'superseded' && <p>
       Lapel can’t see edits made in <bdi>{review.source}</bdi>. Check the words and audience there, and request a fresh review after any change.

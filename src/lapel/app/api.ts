@@ -32,11 +32,15 @@ export function client(endSession: (status: number) => void) {
 
 export type Api = ReturnType<typeof client>
 
-export function useOnRefocus(refresh: () => void) {
+export type Checking = '' | 'quick' | 'slow'
+
+export function useOnRefocus(refresh: () => void, leave?: () => void) {
   const recheck = useEffectEvent(refresh)
+  const left = useEffectEvent(() => leave?.())
   useEffect(() => {
     function visible() {
       if (document.visibilityState === 'visible') recheck()
+      else left()
     }
     window.addEventListener('focus', visible)
     document.addEventListener('visibilitychange', visible)
@@ -47,28 +51,46 @@ export function useOnRefocus(refresh: () => void) {
   }, [])
 }
 
-export function useRead<T>(api: Api, path: string | null) {
+/** `checking` is set until the newest read lands, and turns `slow` once that is worth
+ * saying. After `patience` milliseconds a read counts as failed, though its answer can
+ * still arrive. `leave` marks the value unchecked until the next `refresh`, so nobody
+ * comes back to a frame of the old one. */
+export function useRead<T>(api: Api, path: string | null, patience = 0) {
   const [value, setValue] = useState<T>()
   const [error, setError] = useState('')
-  const [version, setVersion] = useState(0)
+  const [{ version, away }, setRequest] = useState({ version: 0, away: false })
+  const [landed, setLanded] = useState('')
+  const [slow, setSlow] = useState('')
+  const read = path ? version + path : ''
   useEffect(() => {
     let active = true
     setError('')
     if (!path) {
       setValue(undefined)
+      setLanded('')
       return
     }
-    api<T>(path).then(data => {
-      if (active) setValue(data)
-    }).catch(err => {
-      if (active) {
-        setValue(undefined)
-        setError(failure(err))
-      }
-    })
-    return () => { active = false }
-  }, [api, path, version])
-  return { value, error, refresh: () => setVersion(i => i + 1) }
+    if (away) return
+    function settle(data: T | undefined, problem: string) {
+      if (!active) return
+      setValue(data)
+      setError(problem)
+      setLanded(read)
+    }
+    const failed = (err: unknown) => settle(undefined, failure(err))
+    // Most reads land before anyone could read that one is running.
+    const notice = window.setTimeout(() => setSlow(read), 300)
+    const limit = patience ? window.setTimeout(failed, patience) : undefined
+    api<T>(path).then(data => settle(data, ''), failed).finally(() => window.clearTimeout(limit))
+    return () => {
+      active = false
+      window.clearTimeout(notice)
+      window.clearTimeout(limit)
+    }
+  }, [api, path, read, away, patience])
+  const checking: Checking = !read || landed === read ? '' : slow === read ? 'slow' : 'quick'
+  const next = (away: boolean) => setRequest(({ version }) => ({ version: version + 1, away }))
+  return { value, error, checking, refresh: () => next(false), leave: () => next(true) }
 }
 
 export function dateTime(at: number) {

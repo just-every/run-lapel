@@ -156,8 +156,8 @@ export function Reader({ api, initial, owner }: Props) {
 
   const reading = !!card && !settled
   // Close the disclosure when advancing, even when the same return is still waiting.
-  const returnedWork = owner && <div aria-live="polite">
-    <ReturnedWork key={card?.id} reviews={returns.value?.reviews} error={returns.error} compact={reading}/>
+  const returnedWork = owner && <div aria-live="polite" aria-busy={!!returns.checking}>
+    <ReturnedWork key={card?.id} reviews={returns.value?.reviews} error={returns.error} checking={returns.checking} compact={reading}/>
   </div>
   return <>
     <h1 key={place.number} className="review-title" tabIndex={-1} ref={start}>

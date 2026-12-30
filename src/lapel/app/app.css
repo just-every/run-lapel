@@ -187,7 +187,21 @@ body:has(.lapel-app) { margin: 0; padding: 0; background: var(--rer-page); }
 .lapel-app .reference code { display: block; font-size: 15px; margin-top: 8px; user-select: all; }
 .lapel-app .reference .feedback { padding-bottom: 2px; }
 .lapel-app .reference [role=status] { margin: 0; }
-.lapel-app .feedback { padding: 14px; background-color: var(--tint); }
+.lapel-app :is(.feedback, .recheck) { padding: 14px; background-color: var(--tint); }
+/* Late feedback keeps the cursor in place by hand. The browser mustn't correct it twice. */
+.lapel-app:has(.late) { overflow-anchor: none; }
+.lapel-app .late:not(:empty) { padding-bottom: 14px; }
+.lapel-app .late > div { scroll-margin-block: 12px; }
+.lapel-app .folded { display: flex; align-items: center; gap: 12px; }
+.lapel-app .folded button { flex: none; min-height: 44px; margin-block: -6px; }
+.lapel-app .feedback .folded span {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow: hidden;
+}
 .lapel-app .feedback span { margin-top: 6px; display: block; }
 .lapel-app .toolbar { margin: 16px 0; }
 .lapel-app .toolbar select { width: auto; margin: 0; }
