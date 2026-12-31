@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.8
+
+- When you come back to the tab, **History** hides the approval while it checks whether it still stands. On a slow connection you’ll see “Checking…” until the answer arrives.
+- If you submit a revision while Lapel is checking for feedback, it waits. If the message came back, you see the reason and any note first. Your revision stays unsent. If there’s no feedback, Lapel submits it for review automatically.
+- If the feedback check fails or takes too long, Lapel tells you. Choose **Check again** or submit again without the check.
+- A note that arrives while you’re writing keeps your cursor in view on a phone. Choose **Show all** to read a folded note.
+- **Approve tone** still takes one tap and covers only the tone of that revision. Keep owner holds on approvals and sending. Lapel can’t see edits in the source app. Match the wording, audience and review ID there before relying on a decision.
+- Pause changes, copy unfinished text and back up before updating or going back. See **Update** in OPERATIONS.md. No new migrations. To go back, serve signed 0.1.7 on the same current store with the same bindings and settings. Every review, decision and note stays. Never replay work. On 0.1.7 a slow check can leave an old approval visible or let a revision through before a note appears. Choose **Refresh** in History before trusting an approval and wait for feedback to load before submitting a revision.
+
 ## 0.1.7
 
 - The business name stays beside **Approve tone** and **Return**, above the return note, beside the message you’re rewriting and in the browser tab. If you review for two businesses, check it before you decide.

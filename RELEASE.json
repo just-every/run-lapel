@@ -1,10 +1,10 @@
 {
-  "version": "0.1.7",
-  "previousVersion": "0.1.6",
-  "publicReleaseNotes": "The business you’re reviewing for stays beside the decision. A return that arrives while you rewrite appears above your draft. History checks each entry when you open it, so a replaced approval no longer looks current.",
+  "version": "0.1.8",
+  "previousVersion": "0.1.7",
+  "publicReleaseNotes": "Lapel waits for slow answers. History hides an approval while it checks whether it still stands. If you submit a revision during a feedback check, Lapel waits for the result. A late note keeps your cursor in view on a phone. Approving the tone still takes one tap. No migration. You can return to signed 0.1.7 on the same current store.",
   "migrations": [],
   "breaking": false,
-  "agentUpdateInstructions": "Follow Update in OPERATIONS.md. Copy unfinished text, pause changes and back up first. From 0.1.6, keep the current store, bindings and settings. No new migrations. Reload open tabs. Refresh History and match each review ID, revision, audience, decision and note. Lapel cannot see an audience or wording changed in the source app, so check the source before relying on a decision. To go back, serve signed 0.1.6 on the same current store without replaying work, and choose Refresh in History before trusting an approval. Preserve all holds. From 0.1.0, apply migration 0050 before assigning a single reviewer.",
+  "agentUpdateInstructions": "Follow Update in OPERATIONS.md. Copy unfinished text, pause changes and back up first. From 0.1.7, keep the current store, bindings and settings. No new migrations. Reload open tabs. Refresh History and match the wording, audience and review ID to the source revision. Check later decisions and notes. Keep owner holds on approvals and sending. To go back, serve signed 0.1.7 with the same current store, bindings and settings. Never reset, restore an older snapshot or replay work. On slow connections, refresh History before trusting an approval and wait for feedback to load before submitting a revision. From 0.1.0, apply migration 0050 before assigning a single reviewer.",
   "screenshots": [
     {
       "path": ".github/assets/release/lapel-tone.webp",
